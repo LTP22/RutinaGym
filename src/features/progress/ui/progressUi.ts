@@ -14,14 +14,17 @@ interface ProgressUi {
   fGroup: string;
   /** Full summary screen open. */
   summary: boolean;
+  /** Muscle whose weekly sets screen is open, and which week (0 = this one, 1 = last…). */
+  muscle: string | null;
+  muscleWeeksAgo: number;
 }
-export const useProgressUi = create<ProgressUi>(() => ({ sel: null, day: "all", metric: "kg", query: "", fDay: "all", fGroup: "all", summary: false }));
+export const useProgressUi = create<ProgressUi>(() => ({ sel: null, day: "all", metric: "kg", query: "", fDay: "all", fGroup: "all", summary: false, muscle: null, muscleWeeksAgo: 0 }));
 export const setProgressUi = (p: Partial<ProgressUi>) => useProgressUi.setState(p);
 
 /** Open the progress of one exercise (from Entrenar or Calendario). */
 export function openExerciseProgress(key: string, day: string) {
   goTo("prog");
-  useProgressUi.setState({ sel: key, day: day || "all", summary: false });
+  useProgressUi.setState({ sel: key, day: day || "all", summary: false, muscle: null });
 }
-onTabEnter("prog", () => useProgressUi.setState({ summary: false }));
-onTabReselect("prog", () => useProgressUi.setState({ sel: null, query: "" }));
+onTabEnter("prog", () => useProgressUi.setState({ summary: false, muscle: null }));
+onTabReselect("prog", () => useProgressUi.setState({ sel: null, query: "", muscle: null }));

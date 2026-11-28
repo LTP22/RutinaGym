@@ -174,3 +174,27 @@ export function muscleWeek(data: AppData, wk: WeekInfo, today = clock.today()): 
   return groups.map((g) => ({ group: g, done: done[g] || 0, planned: plan[g] || 0 }));
 }
 export const volumeClass = (n: number) => (n === 0 ? "zero" : n < 10 ? "low" : n <= 20 ? "inrange" : "high");
+
+export interface MuscleSession { entry: HistoryEntry; prev: HistoryEntry | null }
+export interface MuscleWeekDetail { mon: DateKey; sun: DateKey; byDate: { date: DateKey; items: MuscleSession[] }[]; sets: number; vol: number; exercises: number; pending: { day: string; name: string; sets: number }[] }
+/** Every set of one muscle in one week (newest day first), and what the routine still plans for it. */
+export function muscleWeekDetail(data: AppData, group: string, weeksAgo: number, wk: WeekInfo | null, today = clock.today()): MuscleWeekDetail {
+  const mon = addDays(mondayOf(today), -7 * weeksAgo), sun = addDays(mon, 6);
+  const list = allEntries(data).filter((s) => s.date >= mon && s.date <= sun && groupOfEntry(data, s) === group);
+  const dates = [...new Set(list.map((s) => s.date))].sort().reverse();
+  const byDate = dates.map((date) => ({
+    date,
+    items: list.filter((s) => s.date === date).map((entry) => {
+      const prevs = (data.history[keyOf(entry.name)] || []).filter((x) => x.date < entry.date && (!entry.day || x.day === entry.day));
+      return { entry, prev: prevs[prevs.length - 1] || null };
+    }),
+  }));
+  const pending: MuscleWeekDetail["pending"] = [];
+  if (weeksAgo === 0 && wk)
+    for (const d of data.days) {
+      if (wk.did[d.name] || wk.skipped.includes(d.name)) continue;
+      const m = wk.marked[d.name] || {};
+      for (const e of activeOf(d, today)) if (e.group === group && !m[keyOf(e.name)]) pending.push({ day: d.name, name: e.name, sets: parseInt(String(e.sets), 10) || 0 });
+    }
+  return { mon, sun, byDate, sets: list.reduce((a, s) => a + s.sets.length, 0), vol: list.reduce((a, s) => a + sessionVol(s), 0), exercises: new Set(list.map((s) => keyOf(s.name))).size, pending };
+}

@@ -510,3 +510,13 @@ body.coach-view .rest { bottom: calc(env(safe-area-inset-bottom) + var(--nav-h) 
 .fchip { flex: none; display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid var(--line); background: var(--surface-2); color: var(--ink); border-radius: 99px; padding: 7px 12px; font-size: .82rem; font-weight: 700; white-space: nowrap; }
 .fchip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .fchip:active { transform: scale(.96); }
+
+/* Coach while typing: the input sits right above the keyboard and nothing else covers the chat */
+body.coach-typing .tabbar, body.coach-typing .rest { display: none; }
+body.coach-typing .coach-bar { bottom: calc(var(--kb, 0px) + 8px); }
+body.coach-typing main { padding-bottom: calc(var(--kb, 0px) + 84px); }
+
+/* Muscle rows open their weekly detail */
+.mrow-btn { width: 100%; border: 0; background: none; color: inherit; font: inherit; text-align: left; padding: 0; cursor: pointer; border-radius: 10px; }
+.mrow-btn:active { background: var(--surface-2); }
+.group-dot.big { width: 14px; height: 14px; margin-right: 10px; vertical-align: middle; }

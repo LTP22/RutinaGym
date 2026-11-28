@@ -10,13 +10,15 @@ import { weekInfo } from "@/features/workout/domain/week";
 import { muscleWeek, prList, volumeClass, weekStats } from "../domain/analytics";
 import { ExerciseDetail } from "./ExerciseDetail";
 import { ExerciseList } from "./ExerciseList";
+import { MuscleDetail } from "./MuscleDetail";
 import { setProgressUi, useProgressUi } from "./progressUi";
 import { SummaryPanel } from "./SummaryPanel";
 
 export function ProgressView() {
-  const { sel, summary } = useProgressUi();
+  const { sel, summary, muscle } = useProgressUi();
   const exists = useData((d) => !!(sel && d.history[sel]?.length));
   if (sel && exists) return <ExerciseDetail k={sel} />;
+  if (muscle) return <MuscleDetail group={muscle} />;
   if (summary)
     return (
       <>
@@ -76,9 +78,9 @@ function MusclePanel() {
   return (
     <Panel>
       <div className="panel-h"><h2 className="wide">Series por músculo</h2><span className="hint num">lun {Number(mon.split("-")[2])} – dom {Number(sun.split("-")[2])}</span></div>
-      <p className="hint">Lo que hiciste desde el lunes. <span className="key k3" /> lo que te falta según tu rutina de esta semana. La franja verde es el rango recomendado: 10–20 series.</p>
+      <p className="hint">Lo que hiciste desde el lunes (toca un músculo para ver sus series). <span className="key k3" /> lo que te falta según tu rutina de esta semana. La franja verde es el rango recomendado: 10–20 series.</p>
       {rows.map(({ group, done: v, planned: p }) => (
-        <div key={group} className="mrow">
+        <button key={group} type="button" className="mrow mrow-btn" aria-label={group + ": " + v + " series esta semana, ver detalle"} onClick={() => { setProgressUi({ muscle: group, muscleWeeksAgo: 0 }); window.scrollTo(0, 0); }}>
           <span className="mname"><span className="group-dot" style={{ background: groupColor(group) }} />{group}</span>
           <div className="mtrack">
             <i className="band" style={{ left: (10 / scale) * 100 + "%", width: (10 / scale) * 100 + "%" }} />
@@ -86,7 +88,7 @@ function MusclePanel() {
             {p > 0 && <span className="mplan" style={{ left: (v / scale) * 100 + "%", width: (p / scale) * 100 + "%" }} />}
           </div>
           <b className={"num mval " + volumeClass(p ? v + p : v)}>{v}{p > 0 && <small>+{p}</small>}</b>
-        </div>
+        </button>
       ))}
     </Panel>
   );

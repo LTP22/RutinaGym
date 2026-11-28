@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { create } from "zustand";
 import { SendIcon } from "@/core/ui/icons";
+import { useKeyboardInset } from "@/core/ui/useKeyboardInset";
 import { toast } from "@/core/ui/toast";
 import { commit, getData, useData } from "@/data/store";
 import { useSession, showAuth } from "@/features/account";
@@ -44,6 +45,14 @@ export function CoachView() {
     if (el) { el.style.height = "auto"; el.style.height = Math.min(el.scrollHeight, 120) + "px"; }
   }, [draft]);
   const ask = (q: string) => (session ? send(q) : toast("Inicia sesión para usar el coach"));
+  // while writing: input right above the keyboard, tab bar hidden, latest messages in view
+  const toBottom = useCallback(() => window.scrollTo(0, document.documentElement.scrollHeight), []);
+  useKeyboardInset(toBottom);
+  const setTyping = (on: boolean) => {
+    document.body.classList.toggle("coach-typing", on);
+    if (on) setTimeout(toBottom, 350);
+  };
+  useEffect(() => () => document.body.classList.remove("coach-typing"), []);
   return (
     <>
       <div className="coach-top">
@@ -74,7 +83,8 @@ export function CoachView() {
         {busy && (partial ? <div className="msg ai" aria-live="polite" dangerouslySetInnerHTML={{ __html: mdLite(partial) }} /> : <div className="msg ai typing" aria-label="Pensando"><i /><i /><i /></div>)}
       </div>
       <div className="coach-bar">
-        <textarea ref={ta} className="coach-in" rows={1} placeholder="Escribe tu pregunta…" aria-label="Pregunta para el coach" value={draft} onChange={(e) => useChat.setState({ draft: e.target.value })} />
+        <textarea ref={ta} className="coach-in" rows={1} placeholder="Escribe tu pregunta…" aria-label="Pregunta para el coach" value={draft}
+          onChange={(e) => useChat.setState({ draft: e.target.value })} onFocus={() => setTyping(true)} onBlur={() => setTyping(false)} />
         <button className="coach-send" type="button" aria-label="Enviar" disabled={busy || !session} onPointerDown={(e) => e.preventDefault()} onClick={() => draft.trim() && ask(draft.trim())}><SendIcon /></button>
       </div>
     </>
