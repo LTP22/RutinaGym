@@ -1,9 +1,8 @@
-# Checks every change and publishes the app to GitHub Pages when main is updated.
+# Runs only when main changes (keeps Actions usage minimal). Checks every change and publishes the app to GitHub Pages when main is updated.
 name: Probar y publicar
 on:
   push:
     branches: [main]
-  pull_request:
   workflow_dispatch:
 permissions:
   contents: read
