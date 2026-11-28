@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0b0c0f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -87,7 +87,7 @@ main { max-width: 640px; margin: 0 auto; padding: 4px 16px calc(env(safe-area-in
 .day.free .d { color: var(--muted); }
 .day[aria-selected="true"] { background: var(--ink); color: var(--bg); }
 .day[aria-selected="true"] .c { color: var(--bg); opacity: .7; }
-.day.did .c { color: var(--good); }
+.day.did .c { color: var(--good); font-size: .9rem; font-weight: 800; line-height: 1; }
 .day.part .c { color: var(--accent); }
 .day.skip .d { color: var(--muted); text-decoration: line-through; }
 .day.skip[aria-selected="true"] .d { color: var(--bg); }
@@ -247,8 +247,8 @@ main { max-width: 640px; margin: 0 auto; padding: 4px 16px calc(env(safe-area-in
 .mtrack { position: relative; height: 10px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
 .mtrack .band { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--good) 18%, transparent); }
 .mfill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; background: var(--muted); }
-.mfill.low { background: var(--accent); } .mfill.ok { background: var(--good); } .mfill.high { background: var(--gold); }
-.mval { text-align: right; } .mval.ok { color: var(--good); } .mval.low { color: var(--accent); } .mval.high { color: var(--gold); } .mval.zero { color: var(--muted); }
+.mfill.low { background: var(--accent); } .mfill.inrange { background: var(--good); } .mfill.high { background: var(--gold); }
+.mval { text-align: right; } .mval.inrange { color: var(--good); } .mval.low { color: var(--accent); } .mval.high { color: var(--gold); } .mval.zero { color: var(--muted); }
 .pr-row { border: 0; background: var(--surface-2); border-radius: 14px; padding: 10px 12px; display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; text-align: left; }
 .pr-row b { font-weight: 700; display: block; font-size: .9rem; }
 .pr-row small { color: var(--muted); font-size: .75rem; }
@@ -268,6 +268,75 @@ main { max-width: 640px; margin: 0 auto; padding: 4px 16px calc(env(safe-area-in
 @keyframes slideL { from { transform: translateX(28px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes slideR { from { transform: translateX(-28px); opacity: 0; } to { transform: none; opacity: 1; } }
 .swipe-hint { font-size: .72rem; color: var(--muted); text-align: center; }
+
+/* Rest timer fits narrow phones */
+@media (max-width: 440px) { .rest-lbl { display: none; } .rest-top { gap: 8px; } .rest-time { flex: 1; font-size: 2.3rem; } .rest-btn { padding: 8px 10px; } }
+/* Native feel: no double-tap zoom, no text selection or callouts on taps, no bounce */
+html { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+input, textarea, select { -webkit-user-select: text; user-select: text; }
+button, [role="button"], a { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+svg, img { -webkit-user-drag: none; }
+.btn:active, .ghost:active, .chip-btn:active, .day:active, .tabbar button:active, .rest-btn:active, .pend-row:active, .ex-row:active, .menu button:active { transform: scale(.96); }
+.btn, .ghost, .chip-btn, .day, .tabbar button, .rest-btn, .pend-row, .ex-row, .menu button { transition: transform .08s ease; }
+
+/* Card header with drag handle */
+.card { transition: border-color .2s, transform .18s ease; }
+.card-top { display: grid; grid-template-columns: 1fr auto; align-items: center; }
+.card-top .card-head { padding-right: 4px; }
+.dgrip { width: 44px; height: 56px; display: grid; place-items: center; color: var(--muted); touch-action: none; cursor: grab; opacity: .7; }
+.dgrip svg { width: 20px; height: 20px; }
+.card.dragging { position: relative; z-index: 6; transition: none; box-shadow: 0 18px 40px rgba(0,0,0,.35); border-color: var(--accent); cursor: grabbing; }
+body.drag-active { cursor: grabbing; }
+body.drag-active .card:not(.dragging) { transition: transform .18s ease; }
+
+/* Set chips (last time, session history) */
+.chips-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.schip { display: grid; justify-items: center; min-width: 52px; padding: 6px 8px 5px; border-radius: 12px; background: var(--surface-2); border: 1.5px solid transparent; line-height: 1.05; }
+.schip b { font-size: 1.15rem; }
+.schip small { font-size: .66rem; color: var(--muted); font-weight: 700; margin-top: 2px; }
+.schip.up { background: var(--good-soft); border-color: color-mix(in srgb, var(--good) 40%, transparent); }
+.schip.up b { color: var(--good); }
+.schip.down { background: color-mix(in srgb, var(--danger) 12%, var(--surface)); border-color: color-mix(in srgb, var(--danger) 35%, transparent); }
+.schip.down b { color: var(--danger); }
+.prev { display: grid; gap: 6px; }
+.prev-h { display: flex; justify-content: space-between; font-size: .72rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.prev.other { font-size: .76rem; color: var(--muted); font-weight: 600; }
+
+/* Day colours and filters in progress */
+.dayseg { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.dayseg::-webkit-scrollbar { display: none; }
+.dayseg button { flex: none; border: 1.5px solid var(--line); background: var(--surface); border-radius: 99px; padding: 8px 14px; font-weight: 700; font-size: .86rem; display: inline-flex; align-items: center; gap: 6px; }
+.dayseg button[aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.ddot { width: 9px; height: 9px; border-radius: 50%; background: var(--dc, var(--accent)); display: inline-block; }
+.daychip { display: inline-grid; place-items: center; min-width: 36px; padding: 3px 7px; border-radius: 8px; font-size: .7rem; font-weight: 800; text-transform: uppercase; letter-spacing: .03em; color: #fff; background: var(--dc, var(--accent)); }
+.legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: .8rem; font-weight: 600; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.next-row { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; }
+.next-row + .next-row { border-top: 1px solid var(--line); padding-top: 10px; }
+.next-row .daychip { margin-top: 4px; }
+.next-row .next-t { font-size: 1.15rem; display: block; }
+
+/* Session cards */
+.sess-list { display: grid; gap: 10px; }
+.sess { background: var(--surface-2); border-radius: 16px; padding: 11px 12px; display: grid; gap: 8px; }
+.sess-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sess-h .sess-del { margin-left: auto; }
+.sess .schip { background: var(--surface); }
+.sess .schip.up { background: var(--good-soft); }
+.sess .schip.down { background: color-mix(in srgb, var(--danger) 12%, var(--surface)); }
+.trend { font-size: .76rem; font-weight: 800; color: var(--muted); }
+.trend.up { color: var(--good); }
+.trend.down { color: var(--danger); }
+.sess-f { color: var(--muted); font-size: .74rem; }
+.key.kup { background: var(--good); }
+.key.kdown { background: var(--danger); }
+
+/* Planned sets in muscle bars */
+.mplan { position: absolute; top: 0; bottom: 0; border-radius: 0 99px 99px 0; background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--accent) 55%, transparent) 0 4px, transparent 4px 8px); }
+.mval small { font-size: .66rem; color: var(--muted); font-weight: 700; margin-left: 2px; }
+.mrow { grid-template-columns: 96px 1fr 40px; }
+.key.k3 { background: repeating-linear-gradient(135deg, var(--accent) 0 3px, transparent 3px 6px); height: 8px; width: 16px; border-radius: 2px; }
 
 /* Login */
 .auth { position: fixed; inset: 0; z-index: 20; background: var(--bg); overflow-y: auto; padding: calc(env(safe-area-inset-top) + 40px) 22px calc(env(safe-area-inset-bottom) + 24px); }
@@ -459,6 +528,7 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
     edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>',
     off: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M6.5 17.5l11-11"/></svg>',
     timer: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 1.5M10 2.5h4"/></svg>',
+    grip: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg>',
     trophy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0V4zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7"/></svg>'
   };
   function uid() { return Math.random().toString(36).slice(2, 10); }
@@ -566,6 +636,7 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
   var state = null;
   try { var cached = localStorage.getItem(LS_KEY); if (cached) state = JSON.parse(cached); } catch (e) {}
   state = normalize(state);
+  var CFG_HAS_CLOUD = !!(window.RUTINA_CONFIG && window.RUTINA_CONFIG.supabaseUrl);
   var TODAY = todayKey();
   var TODAY_IDX = (new Date().getDay() + 6) % 7;
   var current = TODAY_IDX;
@@ -601,40 +672,73 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
     });
   }
   function cacheLocal() { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {} }
+  // "unsynced" survives closing the app: while it is set, the copy on this phone is newer than the cloud,
+  // so on the next start the app uploads it instead of downloading an older version over it.
+  var UNSYNCED_KEY = "rutina-unsynced", REMOTE_TS_KEY = "rutina-remote-ts";
+  function setUnsynced(on) { try { if (on) localStorage.setItem(UNSYNCED_KEY, "1"); else localStorage.removeItem(UNSYNCED_KEY); } catch (e) {} }
+  function isUnsynced() { try { return localStorage.getItem(UNSYNCED_KEY) === "1"; } catch (e) { return false; } }
+  function remoteTs() { try { return localStorage.getItem(REMOTE_TS_KEY) || ""; } catch (e) { return ""; } }
+  function setRemoteTs(ts) { try { if (ts && ts > remoteTs()) localStorage.setItem(REMOTE_TS_KEY, ts); } catch (e) {} }
+  var saveSeq = 0, lastInteraction = 0;
   function persist() {
     dirty = true;
+    lastInteraction = Date.now();
     cacheLocal();
-    if (!ref) { setStatus(cloudOk ? "ok" : "warn", cloudOk ? "Guardado" : "En este equipo"); dirty = false; return; }
+    if (!ref) {
+      if (CFG_HAS_CLOUD) setUnsynced(true);
+      setStatus(cloudOk ? "ok" : "warn", cloudOk ? "Guardado" : "En este equipo"); dirty = false; return;
+    }
+    setUnsynced(true);
     setStatus("saving", "Guardando…");
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(function () {
-      var main = mainBody();
-      var months = Object.keys(dirtyMonths); dirtyMonths = {};
-      var bodies = months.map(function (m) { return [m, monthBody(m)]; });
-      writing = writing.then(function () {
-        var chain = withRetry(function () { return ref.set(main); });
-        bodies.forEach(function (mb) {
-          chain = chain.then(function () {
-            var d = histCol.doc(mb[0]);
-            if (mb[1]) { knownMonths[mb[0]] = 1; return withRetry(function () { return d.set(mb[1]); }); }
-            delete knownMonths[mb[0]]; return withRetry(function () { return d.delete(); });
-          });
-        });
-        return chain.then(function () { dirty = false; setStatus("ok", "Guardado"); }, function (err) {
-          months.forEach(function (m) { dirtyMonths[m] = 1; });
-          dirty = false;
-          setStatus("warn", err && err.code === "quota_exceeded" ? "Sin espacio" : "Sin guardar en la nube");
+    saveTimer = setTimeout(flushSave, 600);
+  }
+  function flushSave() {
+    clearTimeout(saveTimer); saveTimer = null;
+    if (!ref) return;
+    var seq = ++saveSeq;
+    var main = mainBody();
+    var months = Object.keys(dirtyMonths); dirtyMonths = {};
+    var bodies = months.map(function (m) { return [m, monthBody(m)]; });
+    writing = writing.then(function () {
+      var chain = withRetry(function () { return ref.set(main); });
+      bodies.forEach(function (mb) {
+        chain = chain.then(function () {
+          var d = histCol.doc(mb[0]);
+          if (mb[1]) { knownMonths[mb[0]] = 1; return withRetry(function () { return d.set(mb[1]); }); }
+          delete knownMonths[mb[0]]; return withRetry(function () { return d.delete(); });
         });
       });
-    }, 700);
+      return chain.then(function () {
+        if (seq === saveSeq && !saveTimer) { dirty = false; setUnsynced(false); setStatus("ok", "Guardado"); }
+      }, function (err) {
+        months.forEach(function (m) { dirtyMonths[m] = 1; });
+        if (seq === saveSeq) dirty = false;
+        setStatus("warn", err && err.code === "quota_exceeded" ? "Sin espacio" : "Sin guardar en la nube");
+      });
+    });
+    return writing;
   }
+  // save right away when the app goes to the background or closes
+  function flushIfPending() { if (saveTimer) flushSave(); }
+  document.addEventListener("visibilitychange", function () { if (document.hidden) flushIfPending(); });
+  window.addEventListener("pagehide", flushIfPending);
 
   // ---------- today's log ----------
   function hist(name) { return state.history[keyOf(name)] || []; }
-  function lastSession(name) { var h = hist(name); for (var i = h.length - 1; i >= 0; i--) if (h[i].date !== TODAY) return h[i]; return null; }
+  // most recent session before today; prefers the same routine day (fatigue differs between days)
+  function lastSession(name, dayName) {
+    var h = hist(name), any = null;
+    for (var i = h.length - 1; i >= 0; i--) {
+      if (h[i].date === TODAY) continue;
+      if (!any) any = h[i];
+      if (!dayName || h[i].day === dayName) return h[i];
+    }
+    return any;
+  }
   function bestBefore(name) { var b = null; hist(name).forEach(function (s) { if (s.date !== TODAY && (b === null || s.kg > b)) b = s.kg; }); return b; }
   function freshSets(e, name, n) {
-    var last = lastSession(name), out = [];
+    var last = lastSession(name, dayOfEx(e)), out = [];
     for (var i = 0; i < n; i++) {
       var ls = last && last.sets[i];
       var kg = ls ? ls[0] : (last ? last.kg : (name === e.name ? e.kg : null));
@@ -669,6 +773,54 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
     if (name !== e.name) entry.instead = e.name;
     if (idx >= 0) h[idx] = entry; else { h.push(entry); h.sort(function (a, b) { return a.date < b.date ? -1 : 1; }); }
     if (name === e.name) e.kg = top;
+  }
+
+  // ---------- lookups that always read the current data ----------
+  // Buttons find their exercise by id at the moment they are tapped, so a sync that replaced the data
+  // in the background can never leave a button editing an old copy.
+  function getEx(id) {
+    for (var i = 0; i < state.days.length; i++) for (var j = 0; j < state.days[i].ex.length; j++) if (state.days[i].ex[j].id === id) return state.days[i].ex[j];
+    return null;
+  }
+  function dayOfEx(e) { var n = ""; state.days.forEach(function (d) { if (d.ex.indexOf(e) >= 0) n = d.name; }); return n; }
+  function daysWithExercise(name) {
+    var k = keyOf(name), out = [];
+    state.days.forEach(function (d) { d.ex.forEach(function (e) { if (keyOf(e.name) === k && out.indexOf(d.name) < 0) out.push(d.name); }); });
+    return out;
+  }
+  function dayOfEntry(s) { return s.day || ""; }
+  var WEEK = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
+  var DAY_COLORS = { "Lunes": "#ff6a33", "Martes": "#3b7cf0", "Miércoles": "#14a89c", "Jueves": "#8b5cf6", "Viernes": "#e8a412", "Sábado": "#d4559f", "Domingo": "#8a93a6" };
+  function dayColor(d) { return DAY_COLORS[d] || "#8a93a6"; }
+  function dayShort(d) { return d ? d.slice(0, 3) : "—"; }
+
+  // Fixes left by the old version: sessions saved without their routine day, and a set saved in the
+  // history but left unticked on today's card. Returns true when something changed.
+  function repairData() {
+    var changed = false;
+    Object.keys(state.history).forEach(function (k) {
+      state.history[k].forEach(function (s) {
+        if (s.day) return;
+        var days = daysWithExercise(s.instead || s.name);
+        if (days.length === 1) { s.day = days[0]; markMonth(s.date); changed = true; }
+      });
+    });
+    state.days.forEach(function (d) {
+      d.ex.forEach(function (e) {
+        if (!e.log || e.log.date !== TODAY) return;
+        var name = e.log.sub || e.name, entry = (state.history[keyOf(name)] || []).filter(function (s) { return s.date === TODAY; })[0];
+        if (!entry) return;
+        var doneN = e.log.sets.filter(function (s) { return s.done; }).length;
+        if (entry.sets.length <= doneN) return;
+        if (entry.sets.length > (parseInt(e.sets, 10) || 0)) e.sets = entry.sets.length;
+        entry.sets.forEach(function (x, i) {
+          if (!e.log.sets[i]) e.log.sets[i] = { kg: null, reps: null, done: false };
+          e.log.sets[i].kg = x[0]; e.log.sets[i].reps = x[1]; e.log.sets[i].done = true;
+        });
+        changed = true;
+      });
+    });
+    return changed;
   }
 
   // ---------- views ----------
@@ -713,7 +865,7 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
     });
     var skipped = (state.skipped && state.skipped[monKey]) || [];
     pending = pending.filter(function (i) { return skipped.indexOf(state.days[i].name) < 0; });
-    return { did: did, prog: prog, pending: pending, skipped: skipped, monKey: monKey };
+    return { did: did, prog: prog, pending: pending, skipped: skipped, monKey: monKey, marked: marked };
   }
   function setSkip(dayName, on) {
     var wk = weekInfo(), sk = state.skipped || (state.skipped = {});
@@ -748,7 +900,7 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
         "aria-label": d.name + (did ? ", hecho esta semana" : skip ? ", no fuiste" : partial ? ", " + pg.n + " de " + pg.total + " ejercicios" : ""),
         onclick: function () { current = i; renderTrain(); window.scrollTo(0, 0); } }, [
         el("span", { class: "d cond", text: d.name.slice(0, 3) }),
-        el("span", { class: "c num", text: did ? "✓ hecho" : skip ? "no fui" : partial ? pg.n + "/" + pg.total : (n ? n + " ej" : "libre") })
+        el("span", { class: "c num", text: did ? "✓" : skip ? "no fui" : partial ? pg.n + "/" + pg.total : (n ? n + " ej" : "libre") })
       ]));
     });
     viewEl.appendChild(strip);
@@ -861,10 +1013,11 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
     viewEl.insertBefore(hero, strip.nextSibling);
 
     // exercise list
-    var firstPending = null;
-    active.forEach(function (e) { if (!firstPending && !isDone(e)) firstPending = e.id; });
+    // open the first unfinished exercise, unless the user already chose which one is open
+    var autoOpenId = null;
+    if (!active.some(function (e) { return openState[e.id] === true; })) active.forEach(function (e) { if (!autoOpenId && !isDone(e)) autoOpenId = e.id; });
     var list = el("div", { class: "list" });
-    active.forEach(function (e, i) { list.appendChild(card(e, i, firstPending)); });
+    active.forEach(function (e, i) { list.appendChild(card(e, i, autoOpenId)); });
     viewEl.appendChild(list);
 
     if (offList.length) {
@@ -881,13 +1034,27 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
     viewEl.appendChild(el("button", { class: "add", type: "button", text: "+ Agregar ejercicio", onclick: function () { openEdit(null); } }));
   }
 
-  function card(e, i, firstPending) {
-    var log = e.log, name = performed(e), n = log.sets.length, dc = doneCount(e), done = isDone(e);
-    var open = openState[e.id] !== undefined ? openState[e.id] : e.id === firstPending;
+  function setChips(sets, cmp) {
+    // sets: [[kg, reps], ...]; cmp (optional): previous session's sets, to colour each set up / down
+    return el("div", { class: "chips-row" }, sets.map(function (x, i) {
+      var cls = "";
+      if (cmp && cmp[i]) {
+        var p = cmp[i];
+        if (x[0] > p[0] || (x[0] === p[0] && x[1] > p[1])) cls = " up";
+        else if (x[0] < p[0] || (x[0] === p[0] && x[1] < p[1])) cls = " down";
+      }
+      return el("span", { class: "schip" + cls }, [el("b", { class: "wide num", text: String(x[1]) }), el("small", { class: "num", text: fmt(x[0]) + " kg" })]);
+    }));
+  }
+
+  function card(e, i, autoOpenId) {
+    var id = e.id, log = e.log, name = performed(e), n = log.sets.length, dc = doneCount(e), done = isDone(e);
+    var open = openState[id] !== undefined ? openState[id] : id === autoOpenId;
     var color = GROUP_COLORS[e.group] || "var(--accent)";
+    var dayName = dayOfEx(e);
     var best = bestBefore(name);
-    var last = lastSession(name);
-    var c = el("article", { class: "card" + (open ? " open" : "") + (done ? " done" : ""), id: "card-" + e.id });
+    var last = lastSession(name, dayName);
+    var c = el("article", { class: "card" + (open ? " open" : "") + (done ? " done" : ""), id: "card-" + id, "data-id": id });
 
     var mini = el("div", { class: "mini", html: ringSvg(n ? dc / n : 0, 40, 4) });
     mini.appendChild(el("div", { class: "mini-c" + (done ? "" : " wide num"), html: done ? ICON.check.replace('stroke-width="3"', 'stroke="currentColor" stroke-width="3"') : String(i + 1) }));
@@ -898,7 +1065,7 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
            : (last ? el("span", { class: "num", text: "Última: " + fmt(last.kg) + " kg" }) : null)
     ]);
     var prToday = log.sets.some(function (s) { return s.done && best !== null && num(s.kg) > best; });
-    var head = el("button", { class: "card-head", type: "button", "aria-expanded": String(open), onclick: function () { openState[e.id] = !open; rerenderKeepScroll(); } }, [
+    var head = el("button", { class: "card-head", type: "button", "aria-expanded": String(open), onclick: function () { openState[id] = !open; refreshTrain(id); } }, [
       mini,
       el("div", { class: "head-txt" }, [
         el("span", { class: "ex-name" }, [name, " ", log.sub ? el("span", { class: "tag swap", text: "Cambio" }) : null, prToday ? el("span", { class: "tag", text: "Récord" }) : null]),
@@ -906,64 +1073,191 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
       ]),
       el("span", { html: ICON.chev })
     ]);
-    c.appendChild(head);
+    var grip = el("span", { class: "dgrip", role: "button", tabindex: "-1", "aria-label": "Mantén y arrastra para cambiar el orden", html: ICON.grip });
+    grip.addEventListener("pointerdown", function (ev) { startDrag(ev, id, c); });
+    c.appendChild(el("div", { class: "card-top" }, [head, grip]));
     if (!open) return c;
 
     var body = el("div", { class: "card-body" });
     if (log.sub) body.appendChild(el("div", { class: "swap-bar" }, [
       el("span", null, ["En vez de ", el("b", { text: e.name })]),
-      el("button", { class: "link", type: "button", text: "Deshacer", onclick: function () { log.sub = null; log.sets = freshSets(e, e.name, log.sets.length); persist(); rerenderKeepScroll(); } })
+      el("button", { class: "link", type: "button", text: "Deshacer", onclick: function () {
+        var x = getEx(id); if (!x) return; logFor(x);
+        x.log.sub = null; x.log.sets = freshSets(x, x.name, x.log.sets.length); persist(); refreshTrain(id);
+      } })
     ]));
     if (e.notes && !log.sub) body.appendChild(el("div", { class: "note", text: e.notes }));
-    if (last) body.appendChild(el("div", { class: "prev num" }, ["Última vez (" + fmtDate(last.date) + "): ", el("b", { text: last.sets.map(function (s) { return fmt(s[0]) + "×" + s[1]; }).join("  ·  ") })]));
+    if (last) {
+      var sameDay = dayOfEntry(last) === dayName;
+      body.appendChild(el("div", { class: "prev" }, [
+        el("div", { class: "prev-h" }, [
+          el("span", { text: "Última vez" + (sameDay && dayName ? " el " + dayName.toLowerCase() : "") }),
+          el("span", { class: "num", text: fmtDate(last.date) })
+        ]),
+        setChips(last.sets)
+      ]));
+      // the same exercise on another routine day (usually with a different fatigue level)
+      var other = null, hh = hist(name);
+      for (var k = hh.length - 1; k >= 0; k--) if (hh[k].date !== TODAY && hh[k] !== last && dayOfEntry(hh[k]) && dayOfEntry(hh[k]) !== dayName) { other = hh[k]; break; }
+      if (other && sameDay) body.appendChild(el("div", { class: "prev other num", text: "El " + dayOfEntry(other).toLowerCase() + " (" + fmtDate(other.date) + "): " + other.sets.map(function (x) { return fmt(x[0]) + "×" + x[1]; }).join(" · ") }));
+    }
 
     var sets = el("div", { class: "sets" }, [el("div", { class: "set-h cond" }, [el("span", { text: "Serie" }), el("span", { text: "Kg" }), el("span", { text: "Reps" }), el("span", { text: "Hecha" })])]);
     log.sets.forEach(function (s, si) {
-      var kgIn = el("input", { inputmode: "decimal", value: fmt(s.kg), placeholder: "kg", "aria-label": "Serie " + (si + 1) + ", kilos" });
-      var repIn = el("input", { inputmode: "numeric", value: fmt(s.reps), placeholder: "reps", "aria-label": "Serie " + (si + 1) + ", repeticiones" });
+      var kgIn = el("input", { inputmode: "decimal", value: fmt(s.kg), placeholder: "kg", "aria-label": "Serie " + (si + 1) + ", kilos", "data-si": String(si), "data-f": "kg", enterkeyhint: "next" });
+      var repIn = el("input", { inputmode: "numeric", value: fmt(s.reps), placeholder: "reps", "aria-label": "Serie " + (si + 1) + ", repeticiones", "data-si": String(si), "data-f": "reps", enterkeyhint: "done" });
+      function liveSet() { var x = getEx(id); if (!x) return null; logFor(x); return x.log.sets[si] || null; }
       kgIn.addEventListener("focus", function () { kgIn.select(); });
       repIn.addEventListener("focus", function () { repIn.select(); });
+      // typing only updates the data; nothing is redrawn, so a tap on ✓ right after typing always lands
+      kgIn.addEventListener("input", function () { var st = liveSet(); if (st) st.kg = num(kgIn.value); });
+      repIn.addEventListener("input", function () { var st = liveSet(); if (st) st.reps = num(repIn.value); });
       kgIn.addEventListener("change", function () {
-        s.kg = num(kgIn.value); kgIn.value = fmt(s.kg);
-        for (var j = si + 1; j < log.sets.length; j++) if (!log.sets[j].done) log.sets[j].kg = s.kg;
-        if (s.done) recordHistory(e);
-        persist(); rerenderKeepScroll();
+        var x = getEx(id); if (!x) return; logFor(x);
+        var st = x.log.sets[si]; if (!st) return;
+        st.kg = num(kgIn.value); kgIn.value = fmt(st.kg);
+        for (var j = si + 1; j < x.log.sets.length; j++) if (!x.log.sets[j].done) {
+          x.log.sets[j].kg = st.kg;
+          var other = c.querySelector('input[data-f="kg"][data-si="' + j + '"]'); if (other) other.value = fmt(st.kg);
+        }
+        if (st.done) recordHistory(x);
+        persist();
       });
-      repIn.addEventListener("change", function () { s.reps = num(repIn.value); repIn.value = fmt(s.reps); if (s.done) recordHistory(e); persist(); });
+      repIn.addEventListener("change", function () {
+        var x = getEx(id); if (!x) return; logFor(x);
+        var st = x.log.sets[si]; if (!st) return;
+        st.reps = num(repIn.value); repIn.value = fmt(st.reps);
+        if (st.done) recordHistory(x);
+        persist();
+      });
+      repIn.addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); repIn.blur(); } });
       var isPr = s.done && best !== null && num(s.kg) > best;
-      sets.appendChild(el("div", { class: "set" + (s.done ? " done" : "") + (justSet === e.id + ":" + si ? " just" : "") }, [
+      var ok = el("button", { class: "ok", type: "button", html: ICON.check, "aria-label": (s.done ? "Desmarcar" : "Marcar") + " serie " + (si + 1) });
+      // keep the keyboard (and the page layout) still while the finger is on ✓, so the tap is never lost
+      ok.addEventListener("pointerdown", function (ev) { if (ev.pointerType !== "mouse" || document.activeElement.matches("input")) ev.preventDefault(); });
+      ok.addEventListener("click", function () { toggleSet(id, si, kgIn.value, repIn.value); });
+      sets.appendChild(el("div", { class: "set" + (s.done ? " done" : "") + (justSet === id + ":" + si ? " just" : "") }, [
         el("span", { class: "n wide num" + (isPr ? " pr" : ""), text: isPr ? "PR" : String(si + 1) }),
-        kgIn, repIn,
-        el("button", { class: "ok", type: "button", html: ICON.check, "aria-label": (s.done ? "Desmarcar" : "Marcar") + " serie " + (si + 1), onclick: function () {
-          s.kg = num(kgIn.value); s.reps = num(repIn.value);
-          var wasPr = best !== null && num(s.kg) > best;
-          s.done = !s.done;
-          if (s.done && current !== TODAY_IDX) state.todayPick = { date: TODAY, idx: current };
-          recordHistory(e); persist();
-          if (s.done) {
-            justSet = e.id + ":" + si;
-            unlockAudio();
-            if (isDone(e)) { openState[e.id] = false; toast("¡" + name.split(" ")[0] + " completo!"); }
-            else if (wasPr) toast("Nuevo récord: " + fmt(s.kg) + " kg", true);
-            startTimer(state.rest);
-          }
-          rerenderKeepScroll();
-          justSet = null;
-          if (s.done && isDone(e)) {
-            var next = document.querySelector(".card.open");
-            if (next) try { next.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (x) {}
-          }
-        } })
+        kgIn, repIn, ok
       ]));
     });
     body.appendChild(sets);
     body.appendChild(el("div", { class: "card-actions" }, [
-      el("button", { class: "ghost", type: "button", text: "Hice otro", onclick: function () { openSwap(e); } }),
-      el("button", { class: "ghost", type: "button", text: "Progreso", onclick: function () { progSel = keyOf(name); setView("prog"); } }),
-      el("button", { class: "ghost icon", type: "button", "aria-label": "Más opciones", html: ICON.dots, onclick: function () { openMenu(e); } })
+      el("button", { class: "ghost", type: "button", text: "Hice otro", onclick: function () { var x = getEx(id); if (x) openSwap(x); } }),
+      el("button", { class: "ghost", type: "button", text: "Progreso", onclick: function () { var x = getEx(id); progSel = keyOf(x ? performed(x) : name); progDay = dayName || "all"; setView("prog"); } }),
+      el("button", { class: "ghost icon", type: "button", "aria-label": "Más opciones", html: ICON.dots, onclick: function () { var x = getEx(id); if (x) openMenu(x); } })
     ]));
     c.appendChild(body);
     return c;
+  }
+
+  function toggleSet(id, si, kgText, repText) {
+    var e = getEx(id); if (!e) return;
+    logFor(e);
+    var s = e.log.sets[si]; if (!s) return;
+    var name = performed(e), best = bestBefore(name);
+    s.kg = num(kgText); s.reps = num(repText);
+    var wasPr = best !== null && num(s.kg) > best;
+    s.done = !s.done;
+    if (s.done && current !== TODAY_IDX) state.todayPick = { date: TODAY, idx: current };
+    recordHistory(e); persist();
+    var a = document.activeElement; if (a && a.matches && a.matches("input")) a.blur();
+    var scrollTo = null;
+    if (s.done) {
+      justSet = id + ":" + si;
+      unlockAudio();
+      if (isDone(e)) {
+        // close this one and open the next unfinished exercise below it (never jump back to the top)
+        openState[id] = false;
+        var act = activeOf(state.days[current]), at = act.indexOf(e), next = null;
+        for (var j = at + 1; j < act.length; j++) { logFor(act[j]); if (!isDone(act[j])) { next = act[j]; break; } }
+        if (next) { openState[next.id] = true; scrollTo = next.id; }
+        toast("¡" + name.split(" ")[0] + " completo!");
+      } else if (wasPr) toast("Nuevo récord: " + fmt(s.kg) + " kg", true);
+      startTimer(state.rest);
+    }
+    refreshTrain(id);
+    justSet = null;
+    if (scrollTo) {
+      var nc = document.getElementById("card-" + scrollTo);
+      if (nc) {
+        var r = nc.getBoundingClientRect(), bottomRoom = window.innerHeight - 230;
+        if (r.top < 70 || r.top > bottomRoom * 0.6) window.scrollTo({ top: window.scrollY + r.top - 90, behavior: "smooth" });
+      }
+    }
+  }
+
+  // redraw Entrenar keeping the given card exactly where it was on screen
+  function refreshTrain(anchorId) {
+    var before = anchorId && document.getElementById("card-" + anchorId);
+    var top = before ? before.getBoundingClientRect().top : null, y = window.scrollY;
+    renderTrain();
+    var after = anchorId && document.getElementById("card-" + anchorId);
+    if (after && top !== null) window.scrollTo(0, window.scrollY + after.getBoundingClientRect().top - top);
+    else window.scrollTo(0, y);
+  }
+
+  // ---------- drag to reorder ----------
+  var dragging = false;
+  function startDrag(ev, id, cardEl) {
+    if (ev.button !== undefined && ev.button !== 0) return;
+    ev.preventDefault();
+    var list = cardEl.parentNode, cards = Array.prototype.slice.call(list.children);
+    var idx = cards.indexOf(cardEl); if (idx < 0) return;
+    var rects = cards.map(function (x) { return x.getBoundingClientRect(); });
+    var startY = ev.clientY, lastY = startY, startScroll = window.scrollY, target = idx, raf = null;
+    var shiftH = rects[idx].height + 10;
+    dragging = true;
+    try { ev.target.setPointerCapture(ev.pointerId); } catch (x) {}
+    cardEl.classList.add("dragging"); document.body.classList.add("drag-active");
+    try { if (navigator.vibrate) navigator.vibrate(12); } catch (x) {}
+    function layout() {
+      var dy = lastY - startY + (window.scrollY - startScroll);
+      cardEl.style.transform = "translateY(" + dy + "px)";
+      var center = rects[idx].top + rects[idx].height / 2 + dy;
+      target = idx;
+      for (var j = 0; j < cards.length; j++) {
+        if (j === idx) continue;
+        var mid = rects[j].top + rects[j].height / 2;
+        if (j < idx && center < mid) target = Math.min(target, j);
+        if (j > idx && center > mid) target = Math.max(target, j);
+      }
+      cards.forEach(function (x, j) {
+        if (j === idx) return;
+        var sh = 0;
+        if (idx < target && j > idx && j <= target) sh = -shiftH;
+        if (idx > target && j < idx && j >= target) sh = shiftH;
+        x.style.transform = sh ? "translateY(" + sh + "px)" : "";
+      });
+    }
+    function tick() {
+      var edge = 0;
+      if (lastY < 110) edge = -Math.ceil((110 - lastY) / 8);
+      else if (lastY > window.innerHeight - 170) edge = Math.ceil((lastY - (window.innerHeight - 170)) / 8);
+      if (edge) { window.scrollBy(0, edge); layout(); }
+      raf = requestAnimationFrame(tick);
+    }
+    function move(e2) { lastY = e2.clientY; layout(); }
+    function end() {
+      window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", end); window.removeEventListener("pointercancel", end);
+      cancelAnimationFrame(raf);
+      cards.forEach(function (x) { x.style.transform = ""; });
+      cardEl.classList.remove("dragging"); document.body.classList.remove("drag-active");
+      dragging = false;
+      if (target !== idx) {
+        var day = state.days[current], act = activeOf(day), moved = act.splice(idx, 1)[0];
+        act.splice(target, 0, moved);
+        day.ex = act.concat(day.ex.filter(function (x) { return x.off; }));
+        persist();
+        try { if (navigator.vibrate) navigator.vibrate(8); } catch (x) {}
+      }
+      refreshTrain(id);
+      if (pendingRender) { pendingRender = false; safeRender(); }
+    }
+    window.addEventListener("pointermove", move, { passive: true });
+    window.addEventListener("pointerup", end);
+    window.addEventListener("pointercancel", end);
+    raf = requestAnimationFrame(tick);
   }
 
   // ----- Calendario -----
@@ -1047,7 +1341,7 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
   }
 
   // ----- Progreso -----
-  var progSel = null, progQuery = "", progMetric = "kg";
+  var progSel = null, progQuery = "", progMetric = "kg", progDay = "all";
   function mondayOf(dateKey) {
     var p = dateKey.split("-"), d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
     d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
@@ -1081,8 +1375,15 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
     var topSets = last.sets.filter(function (x) { return x[0] === last.kg; });
     var minReps = Math.min.apply(null, topSets.map(function (x) { return x[1]; }));
     if (hi === null) return { title: "Repite " + fmt(last.kg) + " kg y suma una rep", text: "Agrega reps objetivo al ejercicio (Editar) para recibir sugerencias más precisas." };
+    var rangeTxt = lo === hi ? hi + " reps" : lo + "-" + hi + " reps";
+    if (lo !== null && minReps <= lo - 4) {
+      // clearly too heavy: suggest the heaviest weight that got close to the target, or one step less
+      var okSets = last.sets.filter(function (x) { return x[0] < last.kg; }); // a lighter weight already used that day (fits the machine's plates)
+      var down = okSets.length ? Math.max.apply(null, okSets.map(function (x) { return x[0]; })) : Math.round((last.kg - step) * 10) / 10;
+      return { title: "Baja a " + fmt(down) + " kg", text: "Con " + fmt(last.kg) + " kg llegaste a " + minReps + " reps, lejos de " + rangeTxt + ". Con " + fmt(down) + " kg vas a poder completar las series y progresar desde ahí." };
+    }
     if (minReps >= hi) return { title: "Sube a " + fmt(Math.round((last.kg + step) * 10) / 10) + " kg", text: "La última vez completaste " + hi + " reps en todas las series con " + fmt(last.kg) + " kg. Toca subir el peso y apuntar a " + lo + " reps." };
-    if (lo !== null && minReps < lo) return { title: "Quédate en " + fmt(last.kg) + " kg", text: "Hiciste " + minReps + " reps en alguna serie, menos que el mínimo de " + lo + ". Repite el peso hasta llegar a " + lo + "-" + hi + " en todas." };
+    if (lo !== null && minReps < lo) return { title: "Quédate en " + fmt(last.kg) + " kg", text: "Hiciste " + minReps + " reps en alguna serie, menos que " + lo + ". Repite el peso hasta llegar a " + rangeTxt + " en todas las series." };
     return { title: "Repite " + fmt(last.kg) + " kg, suma 1 rep", text: "Estás dentro del rango (" + tgt + "). Cuando hagas " + hi + " reps en todas las series, sube el peso." };
   }
 
@@ -1123,7 +1424,7 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
   function delta(now, prev, unit) {
     if (!prev) return el("small", { class: "dl", text: "—" });
     var d = now - prev, pct = Math.round(d / prev * 100);
-    return el("small", { class: "dl " + (d > 0 ? "up" : d < 0 ? "down" : ""), text: (d > 0 ? "▲ " : d < 0 ? "▼ " : "= ") + Math.abs(pct) + "% vs sem. pasada" });
+    return el("small", { class: "dl " + (d > 0 ? "up" : d < 0 ? "down" : ""), text: (d > 0 ? "▲ " : d < 0 ? "▼ " : "= ") + Math.abs(pct) + "%" });
   }
   function sparkline(h) {
     var pts = h.slice(-10), W = 86, H = 32;
@@ -1143,16 +1444,16 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
     var thisMon = mondayOf(TODAY), lastMon = addDays(thisMon, -7);
 
     // --- this week vs last week ---
-    function weekStats(mon) {
-      var end = addDays(mon, 6), days = {}, sets = 0, vol = 0;
+    function weekStats(mon, upto) {
+      var end = addDays(mon, upto === undefined ? 6 : upto), days = {}, sets = 0, vol = 0;
       entries.forEach(function (s) { if (s.date >= mon && s.date <= end) { days[s.date] = 1; sets += s.sets.length; vol += sessionVol(s); } });
       return { days: Object.keys(days).length, sets: sets, vol: vol };
     }
-    var wNow = weekStats(thisMon), wPrev = weekStats(lastMon);
+    var wNow = weekStats(thisMon), wPrev = weekStats(lastMon, TODAY_IDX); // compare against last week up to the same weekday
     var weeks = [];
     for (var i = 7; i >= 0; i--) { var m = addDays(thisMon, -7 * i); weeks.push({ l: fmtDate(m).split(" ")[0] + "/" + (Number(m.split("-")[1])), v: weekStats(m).vol }); }
     var wk = el("section", { class: "panel" }, [
-      el("div", { class: "panel-h" }, [el("h2", { class: "wide", text: "Esta semana" }), el("span", { class: "hint", text: "desde el lunes" })]),
+      el("div", { class: "panel-h" }, [el("h2", { class: "wide", text: "Esta semana" }), el("span", { class: "hint", text: TODAY_IDX ? "vs lun–" + WD[(TODAY_IDX + 1) % 7].slice(0, 3).toLowerCase() + " pasado" : "vs lunes pasado" })]),
       el("div", { class: "stats3" }, [
         el("div", { class: "stat" }, [el("span", { text: "Días" }), el("b", { class: "wide num", text: String(wNow.days) }), delta(wNow.days, wPrev.days)]),
         el("div", { class: "stat" }, [el("span", { text: "Series" }), el("b", { class: "wide num", text: String(wNow.sets) }), delta(wNow.sets, wPrev.sets)]),
@@ -1163,23 +1464,35 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
     ]);
     viewEl.appendChild(wk);
 
-    // --- sets per muscle, last 7 days ---
-    var from = addDays(TODAY, -6), perG = {};
-    entries.forEach(function (s) { if (s.date >= from) { var g = groupOfEntry(s); perG[g] = (perG[g] || 0) + s.sets.length; } });
+    // --- sets per muscle, this week (Monday to Sunday) + what is still planned ---
+    var wkInfo = weekInfo(), weekEnd = addDays(thisMon, 6), perG = {}, planG = {};
+    entries.forEach(function (s) { if (s.date >= thisMon && s.date <= weekEnd) { var g = groupOfEntry(s); perG[g] = (perG[g] || 0) + s.sets.length; } });
+    state.days.forEach(function (d) {
+      if (wkInfo.did[d.name] || wkInfo.skipped.indexOf(d.name) >= 0) return;
+      var m = wkInfo.marked[d.name] || {};
+      activeOf(d).forEach(function (e) { if (!m[keyOf(e.name)]) planG[e.group] = (planG[e.group] || 0) + (parseInt(e.sets, 10) || 0); });
+    });
     var groupsAll = [];
     state.days.forEach(function (d) { activeOf(d).forEach(function (e) { if (groupsAll.indexOf(e.group) < 0) groupsAll.push(e.group); }); });
     Object.keys(perG).forEach(function (g) { if (groupsAll.indexOf(g) < 0) groupsAll.push(g); });
+    var scale = Math.max(26, Math.max.apply(null, groupsAll.map(function (g) { return (perG[g] || 0) + (planG[g] || 0); }).concat([0])) + 2);
+    var monD = thisMon.split("-"), sunD = weekEnd.split("-");
     var mus = el("section", { class: "panel" }, [
-      el("div", { class: "panel-h" }, [el("h2", { class: "wide", text: "Series por músculo" }), el("span", { class: "hint", text: "últimos 7 días" })]),
-      el("p", { class: "hint", text: "Para hipertrofia, lo habitual es apuntar a 10–20 series semanales por grupo. La franja marca ese rango." })
+      el("div", { class: "panel-h" }, [el("h2", { class: "wide", text: "Series por músculo" }), el("span", { class: "hint num", text: "lun " + Number(monD[2]) + " – dom " + Number(sunD[2]) })]),
+      el("p", { class: "hint" }, ["Lo que hiciste desde el lunes. ", el("span", { class: "key k3" }), " lo que te falta según tu rutina de esta semana. La franja verde es el rango recomendado: 10–20 series."])
     ]);
     groupsAll.forEach(function (g) {
-      var v = perG[g] || 0, scale = 26, pct = Math.min(100, v / scale * 100);
-      var cls = v === 0 ? "zero" : v < 10 ? "low" : v <= 20 ? "ok" : "high";
+      var v = perG[g] || 0, p = planG[g] || 0, tot = v + p;
+      var cls = tot === 0 ? "zero" : tot < 10 ? "low" : tot <= 20 ? "inrange" : "high";
+      var vcls = v === 0 ? "zero" : v < 10 ? "low" : v <= 20 ? "inrange" : "high";
       mus.appendChild(el("div", { class: "mrow" }, [
         el("span", { class: "mname" }, [el("span", { class: "group-dot", style: "background:" + (GROUP_COLORS[g] || "var(--accent)") }), g]),
-        el("div", { class: "mtrack" }, [el("i", { class: "band", style: "left:" + (10 / scale * 100) + "%;width:" + (10 / scale * 100) + "%" }), el("span", { class: "mfill " + cls, style: "width:" + Math.max(pct, v ? 3 : 0) + "%" })]),
-        el("b", { class: "num mval " + cls, text: String(v) })
+        el("div", { class: "mtrack" }, [
+          el("i", { class: "band", style: "left:" + (10 / scale * 100) + "%;width:" + (10 / scale * 100) + "%" }),
+          el("span", { class: "mfill " + vcls, style: "width:" + Math.max(v / scale * 100, v ? 3 : 0) + "%" }),
+          p ? el("span", { class: "mplan", style: "left:" + (v / scale * 100) + "%;width:" + (p / scale * 100) + "%" }) : null
+        ]),
+        el("b", { class: "num mval " + (p ? cls : vcls) }, [String(v), p ? el("small", { text: "+" + p }) : null])
       ]));
     });
     viewEl.appendChild(mus);
@@ -1220,8 +1533,10 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
       keys.filter(function (k) { return !q || k.indexOf(q) >= 0; })
         .sort(function (a, b) { var ha = state.history[a], hb = state.history[b]; return ha[ha.length - 1].date < hb[hb.length - 1].date ? 1 : -1; })
         .forEach(function (k) {
-          var h = state.history[k], last = h[h.length - 1], diff = Math.round((last.kg - h[0].kg) * 10) / 10, st = stalled(h);
-          listEl.appendChild(el("button", { class: "ex-row", type: "button", onclick: function () { progSel = k; renderProg(); window.scrollTo(0, 0); } }, [
+          var h = state.history[k], last = h[h.length - 1], diff = Math.round((last.kg - h[0].kg) * 10) / 10, dl = [];
+          h.forEach(function (x) { if (dl.indexOf(x.day || "") < 0) dl.push(x.day || ""); });
+          var st = dl.some(function (d) { return stalled(h.filter(function (x) { return (x.day || "") === d; })); });
+          listEl.appendChild(el("button", { class: "ex-row", type: "button", onclick: function () { progSel = k; progDay = "all"; renderProg(); window.scrollTo(0, 0); } }, [
             el("span", null, [el("b", { text: last.name }), el("small", { text: h.length + (h.length === 1 ? " sesión" : " sesiones") + " · " + fmtDate(last.date) }), st ? el("span", { class: "tag warn", text: "Estancado" }) : null]),
             sparkline(h),
             el("span", { class: "val" }, [el("b", { class: "wide num", text: fmt(last.kg) }), el("small", { class: diff > 0 ? "up" : null, text: diff > 0 ? "+" + fmt(diff) + " kg" : "kg" })])
@@ -1280,57 +1595,143 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
     return p;
   }
 
-  function renderProgDetail(k) {
-    var h = state.history[k], first = h[0], last = h[h.length - 1];
-    var best = Math.max.apply(null, h.map(function (x) { return x.kg; }));
-    var bestE = Math.max.apply(null, h.map(sessionE1rm));
-    var diff = Math.round((last.kg - first.kg) * 10) / 10;
-    viewEl.appendChild(el("button", { class: "link", type: "button", text: "‹ Progreso", onclick: function () { progSel = null; renderProg(); } }));
-    viewEl.appendChild(el("h1", { class: "view-title wide", text: last.name }));
+  function multiLineChart(series, opts) {
+    // series: [{name, color, pts: [{date, v}]}] on a shared date axis
+    var W = 340, H = 200, L = 34, R = 40, T = 14, B = 26;
+    var dates = []; series.forEach(function (s) { s.pts.forEach(function (p) { if (dates.indexOf(p.date) < 0) dates.push(p.date); }); });
+    dates.sort();
+    var vals = []; series.forEach(function (s) { s.pts.forEach(function (p) { vals.push(p.v); }); });
+    var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+    if (hi === lo) { hi += 1; lo -= 1; }
+    var pad = (hi - lo) * 0.15; lo = Math.max(0, lo - pad); hi += pad;
+    function x(d) { return L + dates.indexOf(d) * (W - L - R) / Math.max(1, dates.length - 1); }
+    function y(v) { return T + (hi - v) * (H - T - B) / (hi - lo); }
+    var s = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + opts.label + '">';
+    for (var g = 0; g <= 3; g++) { var v = lo + (hi - lo) * g / 3, yy = y(v); s += '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + yy + '" y2="' + yy + '"/><text class="lbl" x="' + (L - 6) + '" y="' + (yy + 3) + '" text-anchor="end">' + opts.axis(v) + '</text>'; }
+    series.forEach(function (ser) {
+      var pts = ser.pts.map(function (p) { return x(p.date) + "," + y(p.v); });
+      if (pts.length > 1) s += '<polyline fill="none" stroke="' + ser.color + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="' + pts.join(" ") + '"/>';
+      ser.pts.forEach(function (p, i) {
+        var last = i === ser.pts.length - 1;
+        s += '<circle cx="' + x(p.date) + '" cy="' + y(p.v) + '" r="' + (last ? 5 : 3.5) + '" fill="' + (last ? ser.color : "var(--surface)") + '" stroke="' + ser.color + '" stroke-width="2"/>';
+        if (last) s += '<text class="endlbl" x="' + (x(p.date) + 8) + '" y="' + (y(p.v) + 4) + '">' + opts.end(p.v) + '</text>';
+      });
+    });
+    s += '<text class="lbl" x="' + L + '" y="' + (H - 8) + '">' + fmtDate(dates[0]) + '</text><text class="lbl" x="' + (W - R) + '" y="' + (H - 8) + '" text-anchor="end">' + fmtDate(dates[dates.length - 1]) + '</text></svg>';
+    var w = el("div"); w.innerHTML = s; return w.firstChild;
+  }
+  function metricOf(s) { return progMetric === "kg" ? s.kg : progMetric === "e1rm" ? Math.round(sessionE1rm(s) * 10) / 10 : sessionVol(s); }
+  function metricAxis(v) { return progMetric === "vol" ? thousands(v) : fmt(Math.round(v * 2) / 2); }
+  function metricEnd(v) { return progMetric === "vol" ? thousands(v) : fmt(v); }
 
-    var sug = suggestion(h);
-    viewEl.appendChild(el("section", { class: "panel next" }, [
-      el("div", { class: "eyebrow cond", text: "Próxima sesión" }),
-      el("b", { class: "wide next-t", text: sug.title }),
-      el("p", { class: "hint", text: sug.text })
-    ]));
+  function renderProgDetail(k) {
+    var h = state.history[k], lastAll = h[h.length - 1];
+    var days = [];
+    h.forEach(function (s) { var d = dayOfEntry(s) || "Sin día"; if (days.indexOf(d) < 0) days.push(d); });
+    days.sort(function (a, b) { var ia = WEEK.indexOf(a), ib = WEEK.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
+    if (progDay !== "all" && days.indexOf(progDay) < 0) progDay = "all";
+    var multi = days.length > 1;
+    var hs = progDay === "all" ? h : h.filter(function (s) { return (dayOfEntry(s) || "Sin día") === progDay; });
+    var last = hs[hs.length - 1];
+    var best = Math.max.apply(null, hs.map(function (x) { return x.kg; }));
+    var bestE = Math.max.apply(null, hs.map(sessionE1rm));
+
+    viewEl.appendChild(el("button", { class: "link", type: "button", text: "‹ Progreso", onclick: function () { progSel = null; renderProg(); } }));
+    viewEl.appendChild(el("h1", { class: "view-title wide", text: lastAll.name }));
+
+    if (multi) {
+      var seg = el("div", { class: "dayseg", role: "tablist", "aria-label": "Ver por día" });
+      ["all"].concat(days).forEach(function (d) {
+        seg.appendChild(el("button", { type: "button", role: "tab", "aria-selected": String(progDay === d), style: d === "all" ? null : "--dc:" + dayColor(d),
+          onclick: function () { progDay = d; renderProg(); } }, [d === "all" ? "Todos" : el("span", null, [el("i", { class: "ddot" }), d])]));
+      });
+      viewEl.appendChild(seg);
+      if (progDay === "all") viewEl.appendChild(el("p", { class: "hint", text: "Lo haces en " + days.length + " días distintos. Cada día tiene su propio progreso: el cansancio de ese día cambia cuánto levantas, así que compara cada día con sí mismo." }));
+    }
+
+    // next session: one suggestion per routine day
+    var nx = el("section", { class: "panel next" }, [el("div", { class: "eyebrow cond", text: "Próxima sesión" })]);
+    (progDay === "all" ? days : [progDay]).forEach(function (d) {
+      var hd = h.filter(function (s) { return (dayOfEntry(s) || "Sin día") === d; });
+      if (!hd.length) return;
+      var sug = suggestion(hd);
+      nx.appendChild(el("div", { class: "next-row" }, [
+        multi ? el("span", { class: "daychip", style: "--dc:" + dayColor(d), text: dayShort(d) }) : null,
+        el("div", null, [el("b", { class: "wide next-t", text: sug.title }), el("p", { class: "hint", text: sug.text })])
+      ]));
+    });
+    viewEl.appendChild(nx);
 
     var panel = el("section", { class: "panel" }, [
       el("div", { class: "stats3" }, [
+        el("div", { class: "stat" }, [el("span", { text: "Último" }), el("b", { class: "wide num", text: fmt(last.kg) + " kg" }), el("small", { class: "dl", text: fmtDate(last.date) + (multi ? " · " + dayShort(dayOfEntry(last)) : "") })]),
         el("div", { class: "stat" }, [el("span", { text: "Mejor peso" }), el("b", { class: "wide num", text: fmt(best) + " kg" })]),
-        el("div", { class: "stat" }, [el("span", { text: "1RM estimado" }), el("b", { class: "wide num", text: fmt(Math.round(bestE * 2) / 2) + " kg" })]),
-        el("div", { class: "stat" }, [el("span", { text: "Desde el inicio" }), el("b", { class: "wide num" + (diff > 0 ? " up" : ""), text: (diff > 0 ? "+" : "") + fmt(diff) + " kg" })])
+        el("div", { class: "stat" }, [el("span", { text: "1RM estimado" }), el("b", { class: "wide num", text: fmt(Math.round(bestE * 2) / 2) + " kg" })])
       ])
     ]);
-    var seg = el("div", { class: "seg seg3" });
+    var mseg = el("div", { class: "seg seg3" });
     [["kg", "Peso máx"], ["e1rm", "1RM est."], ["vol", "Volumen"]].forEach(function (o) {
-      seg.appendChild(el("button", { type: "button", "aria-pressed": String(progMetric === o[0]), text: o[1], onclick: function () { progMetric = o[0]; renderProg(); } }));
+      mseg.appendChild(el("button", { type: "button", "aria-pressed": String(progMetric === o[0]), text: o[1], onclick: function () { progMetric = o[0]; renderProg(); } }));
     });
-    panel.appendChild(seg);
-    if (h.length > 1) {
-      var pts = h.slice(-24).map(function (s) { return { l: fmtDate(s.date), v: progMetric === "kg" ? s.kg : progMetric === "e1rm" ? Math.round(sessionE1rm(s) * 10) / 10 : sessionVol(s) }; });
-      panel.appendChild(lineChart(pts, { label: "Evolución del ejercicio", axis: function (v) { return progMetric === "vol" ? thousands(v) : fmt(Math.round(v * 2) / 2); }, end: function (v) { return progMetric === "vol" ? thousands(v) : fmt(v); } }));
-      panel.appendChild(el("p", { class: "hint", text: progMetric === "kg" ? "El peso más alto que usaste en cada sesión." : progMetric === "e1rm" ? "Fuerza estimada para 1 repetición (fórmula de Epley). Sube aunque hagas más reps con el mismo peso." : "Kilos × reps de todas las series: sube si haces más trabajo total." }));
-    } else panel.appendChild(el("p", { class: "hint", text: "Con dos sesiones o más aparece el gráfico." }));
-    if (stalled(h)) panel.appendChild(el("div", { class: "note", text: "Llevas 3 sesiones sin superar tu mejor peso. Prueba bajar un 10% y volver a subir, cambiar el rango de reps o revisar el descanso y el sueño." }));
+    panel.appendChild(mseg);
+    if (hs.length > 1 || (progDay === "all" && multi)) {
+      if (progDay === "all" && multi) {
+        var series = days.map(function (d) {
+          return { name: d, color: dayColor(d), pts: h.filter(function (s) { return (dayOfEntry(s) || "Sin día") === d; }).slice(-12).map(function (s) { return { date: s.date, v: metricOf(s) }; }) };
+        });
+        panel.appendChild(multiLineChart(series, { label: "Evolución por día", axis: metricAxis, end: metricEnd }));
+        panel.appendChild(el("div", { class: "legend" }, days.map(function (d) { return el("span", { style: "--dc:" + dayColor(d) }, [el("i", { class: "ddot" }), d]); })));
+      } else {
+        var pts = hs.slice(-24).map(function (s) { return { l: fmtDate(s.date), v: metricOf(s) }; });
+        panel.appendChild(lineChart(pts, { label: "Evolución del ejercicio", axis: metricAxis, end: metricEnd }));
+      }
+      panel.appendChild(el("p", { class: "hint", text: progMetric === "kg" ? "El peso más alto que usaste en cada sesión." : progMetric === "e1rm" ? "Fuerza estimada para 1 repetición. Sube aunque hagas más reps con el mismo peso, así que muestra mejor si progresas." : "Kilos × reps de todas las series: sube si haces más trabajo total." }));
+    } else panel.appendChild(el("p", { class: "hint", text: "Con dos sesiones o más de este día aparece el gráfico." }));
+    var stalledDays = days.filter(function (d) { return stalled(h.filter(function (s) { return (dayOfEntry(s) || "Sin día") === d; })); });
+    if (stalledDays.length) panel.appendChild(el("div", { class: "note", text: "Llevas 3 sesiones sin superar tu mejor peso" + (multi ? " del " + stalledDays.join(" y del ").toLowerCase() : "") + ". Prueba bajar un 10% y volver a subir, cambiar el rango de reps o revisar el descanso y el sueño." }));
     viewEl.appendChild(panel);
 
+    // sessions: each set as a tile, coloured against the previous session of the same day
     var prs = prList(h).map(function (s) { return s.date; });
-    var sp = el("section", { class: "panel" }, [el("h2", { class: "wide", text: "Sesiones" })]);
-    var ul = el("ul", { class: "log" });
-    h.slice().reverse().forEach(function (s) {
+    var sp = el("section", { class: "panel" }, [
+      el("div", { class: "panel-h" }, [el("h2", { class: "wide", text: "Sesiones" }), el("span", { class: "hint" }, [el("span", { class: "key kup" }), " mejor  ", el("span", { class: "key kdown" }), " peor que la anterior" + (multi ? " del mismo día" : "")])])
+    ]);
+    var ul = el("div", { class: "sess-list" });
+    hs.slice().reverse().forEach(function (s) {
+      var d = dayOfEntry(s) || "Sin día";
+      var sameDay = h.filter(function (x) { return (dayOfEntry(x) || "Sin día") === d && x.date < s.date; });
+      var prev = sameDay[sameDay.length - 1] || null;
+      var diffKg = prev ? Math.round((s.kg - prev.kg) * 10) / 10 : null;
+      var repsNow = s.sets.reduce(function (a, x) { return a + x[1]; }, 0), repsPrev = prev ? prev.sets.reduce(function (a, x) { return a + x[1]; }, 0) : null;
+      var trend = null;
+      if (prev) {
+        // colour by total work (kg × reps): a heavier first set with fewer reps overall is not progress
+        var vNow = sessionVol(s), vPrev = sessionVol(prev), pct = vPrev ? Math.round((vNow - vPrev) / vPrev * 100) : 0;
+        var parts = [];
+        if (diffKg) parts.push((diffKg > 0 ? "+" : "") + fmt(diffKg) + " kg");
+        if (pct) parts.push((pct > 0 ? "+" : "") + pct + "% trabajo");
+        else if (repsNow !== repsPrev) parts.push((repsNow > repsPrev ? "+" : "") + (repsNow - repsPrev) + " reps");
+        var c = pct > 0 ? "up" : pct < 0 ? "down" : (repsNow > repsPrev ? "up" : repsNow < repsPrev ? "down" : "");
+        trend = { c: c, t: (c === "up" ? "▲ " : c === "down" ? "▼ " : "= ") + (parts.join(" · ") || "igual") };
+      }
       var arm = false;
       var del = el("button", { class: "sess-del", type: "button", text: "Borrar" });
       del.addEventListener("click", function () {
-        if (!arm) { arm = true; del.classList.add("armed"); del.textContent = "¿Seguro? Toca otra vez"; return; }
+        if (!arm) { arm = true; del.classList.add("armed"); del.textContent = "¿Seguro?"; return; }
         h.splice(h.indexOf(s), 1); markMonth(s.date);
         if (!h.length) { delete state.history[k]; progSel = null; }
         persist(); renderProg();
       });
-      ul.appendChild(el("li", null, [
-        el("div", { class: "panel-h" }, [el("b", { class: "num" }, [fmtDate(s.date) + " · " + fmt(s.kg) + " kg ", prs.indexOf(s.date) >= 0 ? el("span", { class: "tag", text: "Récord" }) : null]), del]),
-        s.instead ? el("small", { text: "En vez de " + s.instead }) : null,
-        el("small", { class: "num", text: s.sets.map(function (x) { return fmt(x[0]) + " × " + x[1]; }).join("   ·   ") + "   ·   vol " + thousands(sessionVol(s)) })
+      ul.appendChild(el("article", { class: "sess" }, [
+        el("div", { class: "sess-h" }, [
+          multi ? el("span", { class: "daychip", style: "--dc:" + dayColor(d), text: dayShort(d) }) : null,
+          el("b", { class: "num", text: fmtDate(s.date) }),
+          prs.indexOf(s.date) >= 0 ? el("span", { class: "tag", text: "Récord" }) : null,
+          trend ? el("span", { class: "trend " + trend.c, text: trend.t }) : el("span", { class: "trend", text: "primera vez" }),
+          del
+        ]),
+        setChips(s.sets, prev ? prev.sets : null),
+        el("small", { class: "sess-f num" }, [(s.instead ? "En vez de " + s.instead + " · " : "") + "Volumen " + thousands(sessionVol(s)) + " kg"])
       ]));
     });
     sp.appendChild(ul);
@@ -1656,7 +2057,15 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
   }
 
   // ---------- start ----------
+  // with cloud sync, repairs run right after the first download (so an older copy on this phone never wins)
+  if (!CFG_HAS_CLOUD && repairData()) persist();
   setView("train");
+  // a new day while the app stayed open in the background: reload so "today" is correct
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && todayKey() !== TODAY) { flushIfPending(); setTimeout(function () { location.reload(); }, 300); }
+  });
+  // iOS: block pinch zoom inside the app
+  document.addEventListener("gesturestart", function (ev) { ev.preventDefault(); }, { passive: false });
   renderRest();
 
   // ---------- cloud sync (Supabase, optional) ----------
@@ -1665,51 +2074,87 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
   var supa = null, session = null;
   var authEl = document.getElementById("auth");
   function showAuth(on) { authEl.hidden = !on; document.body.classList.toggle("locked", on); }
+  function histCount(h) { var n = 0; Object.keys(h || {}).forEach(function (k) { n += (h[k] || []).length; }); return n; }
   function applyRows(rows) {
-    if (dirty) return;
-    var main = null, h = {}, km = {};
+    if (dirty || saveTimer) return;
+    var main = null, h = {}, km = {}, newest = "";
     rows.forEach(function (r) {
+      if (r.updated_at && r.updated_at > newest) newest = r.updated_at;
       if (r.key === "rutina") main = r.data;
       else if (r.key.indexOf("hist:") === 0) {
         var m = r.key.slice(5); km[m] = 1;
         var b = r.data || {};
-        Object.keys(b.ex || {}).forEach(function (k) { (h[k] || (h[k] = [])).push.apply(h[k], b.ex[k]); });
+        Object.keys(b.ex || {}).forEach(function (k) { (h[k] || (h[k] = [])).push.apply(h[k], JSON.parse(JSON.stringify(b.ex[k]))); });
       }
     });
     knownMonths = km;
-    if (!main) { markAllMonths(); persist(); return; } // first time: upload what this phone has
+    if (!main) { markAllMonths(); persist(); return; } // first time on this account: upload what this phone has
+    var localNewer = isUnsynced() && !(histCount(state.history) === 0 && histCount(h) > 0);
+    if (localNewer) {
+      // this phone has changes the cloud never got (app closed before saving): keep them, add anything only the cloud has
+      mergeHistory(h, false);
+      repairData();
+      markAllMonths(); persist();
+      return;
+    }
+    if (newest && newest <= remoteTs() && !isUnsynced()) { if (!dirty) setStatus("ok", "Sincronizado"); return; } // nothing new
     var copy = JSON.parse(JSON.stringify(main));
     state.days = copy.days; state.rest = copy.rest || 90; if (copy.alert) state.alert = copy.alert;
     state.skipped = copy.skipped || {}; if (copy.started && (!state.started || copy.started < state.started)) state.started = copy.started; state.body = Array.isArray(copy.body) ? copy.body : (state.body || []);
     if (copy.todayPick && copy.todayPick.date === TODAY) { state.todayPick = copy.todayPick; if (copy.days[copy.todayPick.idx]) current = copy.todayPick.idx; }
     Object.keys(h).forEach(function (k) { h[k].sort(function (a, b) { return a.date < b.date ? -1 : 1; }); });
-    if (Object.keys(km).length || !Object.keys(state.history).length) state.history = h;
-    else { markAllMonths(); persist(); }
+    state.history = h;
     state = normalize(state);
+    setRemoteTs(newest);
+    setUnsynced(false);
     cacheLocal();
+    if (repairData()) persist();
+    safeRender();
+  }
+  // add sessions that exist only in "other" (by exercise + date); with preferOther, other's version wins on conflicts
+  function mergeHistory(other, preferOther) {
+    Object.keys(other).forEach(function (k) {
+      var mine = state.history[k] || (state.history[k] = []);
+      other[k].forEach(function (s) {
+        var i = mine.findIndex(function (x) { return x.date === s.date; });
+        if (i < 0) mine.push(s); else if (preferOther) mine[i] = s;
+      });
+      mine.sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+    });
+  }
+  function safeRender() {
     var a = document.activeElement;
     var typing = a && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && viewEl.contains(a);
-    if (!openSheetEl && !typing) { rerenderKeepScroll(); if (!endAt && !finished) renderRest(); }
+    if (openSheetEl || typing || dragging) { pendingRender = true; return; }
+    rerenderKeepScroll(); if (!endAt && !finished) renderRest();
   }
+  var pendingRender = false;
+  document.addEventListener("focusout", function () { if (pendingRender) setTimeout(function () { if (pendingRender && !document.activeElement.matches("input,textarea,select")) { pendingRender = false; safeRender(); } }, 50); });
   function pull() {
     if (!supa || !session) return Promise.resolve();
-    return supa.from("user_data").select("key,data").then(function (res) {
+    // don't swap data under the user's finger: wait until they stop touching the app for a moment
+    if (Date.now() - lastInteraction < 4000) { setTimeout(pull, 4000); return Promise.resolve(); }
+    return supa.from("user_data").select("key,data,updated_at").then(function (res) {
       if (res.error) { setStatus("warn", "Sin conexión"); return; }
-      cloudOk = true; applyRows(res.data || []); if (!dirty) setStatus("ok", "Sincronizado");
+      cloudOk = true; applyRows(res.data || []); if (!dirty && !saveTimer) setStatus("ok", "Sincronizado");
     }, function () { setStatus("warn", "Sin conexión"); });
   }
   function wrap(p) { return p.then(function (res) { if (res && res.error) throw { code: "unavailable", message: res.error.message }; return res; }); }
+  function stamp() { var ts = new Date().toISOString(); setRemoteTs(ts); return ts; }
   function connect() {
     var uidv = session.user.id;
-    ref = { set: function (body) { return wrap(supa.from("user_data").upsert({ user_id: uidv, key: "rutina", data: body, updated_at: new Date().toISOString() })); } };
+    ref = { set: function (body) { return wrap(supa.from("user_data").upsert({ user_id: uidv, key: "rutina", data: body, updated_at: stamp() })); } };
     histCol = { doc: function (m) { return {
-      set: function (body) { return wrap(supa.from("user_data").upsert({ user_id: uidv, key: "hist:" + m, data: body, updated_at: new Date().toISOString() })); },
+      set: function (body) { return wrap(supa.from("user_data").upsert({ user_id: uidv, key: "hist:" + m, data: body, updated_at: stamp() })); },
       "delete": function () { return wrap(supa.from("user_data").delete().eq("user_id", uidv).eq("key", "hist:" + m)); }
     }; } };
     showAuth(false);
     setStatus("saving", "Sincronizando…");
+    lastInteraction = 0;
     pull();
   }
+  // read-only peek used by automated tests
+  window.__rutinaDebug = function () { return { state: state, applyRows: applyRows, current: current, TODAY: TODAY }; };
   window.rutinaAccount = function () { return session ? session.user.email : null; };
   window.rutinaSignOut = function () { if (supa) supa.auth.signOut().then(function () { session = null; ref = null; histCol = null; cloudOk = false; setStatus("warn", "Sin cuenta"); showAuth(true); }); };
 
