@@ -5,7 +5,9 @@ const CORS = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
-const MODELS = ["gemini-flash-latest", "gemini-flash-lite-latest"];
+// Flash Lite answers in about a second; Flash is the backup (slower, it rejects "minimal" thinking).
+const MODELS = ["gemini-flash-lite-latest", "gemini-flash-latest"];
+const THINKING: Record<string, string> = { "gemini-flash-lite-latest": "minimal", "gemini-flash-latest": "low" };
 const PUBLISHABLE = "sb_publishable_19DDwzqhihUWXoCFg_YgvQ_XiidJfFH";
 
 const SYSTEM = `Eres el coach de gimnasio integrado en la app "Mi Rutina". Hablas en español, en el mismo tono y voseo/tuteo que use el usuario, de forma cercana, directa y breve (como un buen entrenador por chat).
@@ -76,10 +78,10 @@ Deno.serve(async (req) => {
   while (msgs.length && msgs[0].role !== "user") msgs.shift();
   if (!msgs.length || msgs[msgs.length - 1].role !== "user") return json({ error: "Escribe una pregunta." }, 400);
 
-  const payload = (thinking: boolean) => ({
+  const payload = (model: string, thinking: boolean) => ({
     systemInstruction: { parts: [{ text: SYSTEM + "\n\n=== DATOS DEL USUARIO ===\n" + context }] },
     contents: msgs,
-    generationConfig: { maxOutputTokens: 4096, ...(thinking ? { thinkingConfig: { thinkingLevel: "minimal" } } : {}) },
+    generationConfig: { maxOutputTokens: 4096, ...(thinking ? { thinkingConfig: { thinkingLevel: THINKING[model] || "low" } } : {}) },
   });
   const stream = body.stream === true;
   // Each attempt must start answering within a time limit (the platform stops the function at ~150 s);
@@ -92,12 +94,12 @@ Deno.serve(async (req) => {
       const left = 140000 - (Date.now() - started);
       if (left < 5000) break;
       const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), Math.min(45000, left));
+      const timer = setTimeout(() => ctrl.abort(), Math.min(25000, left));
       const t0 = Date.now();
       const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/" + model + (stream ? ":streamGenerateContent?alt=sse" : ":generateContent");
       let r: Response;
       try {
-        r = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body: JSON.stringify(payload(thinking)), signal: ctrl.signal });
+        r = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body: JSON.stringify(payload(model, thinking)), signal: ctrl.signal });
       } catch (e) {
         clearTimeout(timer);
         console.log("coach", model, "thinking:" + thinking, "error after", Date.now() - t0, "ms", String(e));
