@@ -3,6 +3,7 @@ import { create } from "zustand";
 import { SendIcon } from "@/core/ui/icons";
 import { useKeyboardInset } from "@/core/ui/useKeyboardInset";
 import { toast } from "@/core/ui/toast";
+import { closeSheet, openSheet } from "@/core/ui/sheet";
 import { commit, getData, useData } from "@/data/store";
 import { useSession, showAuth } from "@/features/account";
 import { useTrainUi } from "@/features/workout/ui/trainUi";
@@ -38,7 +39,6 @@ function scrollToAnswer() {
 export function CoachView() {
   const { chat, busy, draft, partial } = useChat();
   const session = useSession((s) => s.session);
-  const [aboutOpen, setAboutOpen] = useState(false);
   const ta = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
     const el = ta.current;
@@ -55,14 +55,14 @@ export function CoachView() {
   useEffect(() => () => document.body.classList.remove("coach-typing"), []);
   return (
     <>
+      {/* stays at the top while scrolling a long chat */}
       <div className="coach-top">
-        <h1 className="view-title wide">Coach</h1>
+        <h1 className="wide coach-title">Coach</h1>
         <div className="coach-acts">
-          <button className="ghost" type="button" onClick={() => setAboutOpen(!aboutOpen)}>Sobre mí</button>
-          {chat.length > 0 && <button className="ghost" type="button" onClick={() => useChat.setState({ chat: saveChat([]) })}>Nueva charla</button>}
+          <button className="ghost" type="button" onClick={() => openSheet(<AboutMe />)}>Sobre mí</button>
+          {chat.length > 0 && <button className="ghost" type="button" onClick={() => { useChat.setState({ chat: saveChat([]) }); window.scrollTo(0, 0); }}>Nueva charla</button>}
         </div>
       </div>
-      {aboutOpen && <AboutMe onDone={() => setAboutOpen(false)} />}
       {!session && (
         <section className="panel">
           <b>Entra a tu cuenta para usar el coach</b>
@@ -91,15 +91,21 @@ export function CoachView() {
   );
 }
 
-function AboutMe({ onDone }: { onDone: () => void }) {
+/** Bottom sheet: what the coach knows about the user. */
+function AboutMe() {
   const about = useData((d) => d.aiAbout);
   const [text, setText] = useState(about);
   return (
-    <section className="panel about">
-      <b>Lo que el coach sabe de ti</b>
-      <p className="hint">Edad, altura, objetivo, deportes, molestias… Se guarda en tu cuenta y la IA lo tiene en cuenta en cada respuesta.</p>
-      <textarea className="about-ta" rows={4} placeholder="Ej: 21 años, 1,88 m, en déficit para marcar abdomen. Juego pádel 2 veces por semana. Me molesta el hombro derecho en press militar." value={text} onChange={(e) => setText(e.target.value)} />
-      <button className="btn" type="button" onClick={() => { commit((d) => { d.aiAbout = text.trim(); }); toast("Guardado"); onDone(); }}>Guardar</button>
-    </section>
+    <>
+      <h2 className="wide">Sobre mí</h2>
+      <div className="form">
+        <p className="hint">Edad, altura, objetivo, deportes, molestias… Se guarda en tu cuenta y la IA lo tiene en cuenta en cada respuesta.</p>
+        <textarea className="about-ta" rows={6} placeholder="Ej: 21 años, 1,88 m, en déficit para marcar abdomen. Juego pádel 2 veces por semana. Me molesta el hombro derecho en press militar." value={text} onChange={(e) => setText(e.target.value)} />
+        <div className="btns">
+          <button className="btn" type="button" onClick={closeSheet}>Cancelar</button>
+          <button className="btn primary" type="button" onClick={() => { commit((d) => { d.aiAbout = text.trim(); }); closeSheet(); toast("Guardado"); }}>Guardar</button>
+        </div>
+      </div>
+    </>
   );
 }

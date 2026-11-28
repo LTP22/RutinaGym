@@ -2,14 +2,25 @@
  * Builds the plain-text snapshot of the user's training that is sent to the AI with each question.
  * Keep it compact: it is the model's only source of truth about the user.
  */
-import { addDays, clock, mondayOf, WEEK } from "@/core/lib/dates";
+import { addDays, clock, mondayOf, parseKey, WEEKDAYS } from "@/core/lib/dates";
 import type { AppData } from "@/data/schema";
 import { changeText, fatigueInsights, summaryLines } from "@/features/progress/domain/analytics";
 import { allEntries, groupOfEntry, isAssisted } from "@/features/workout/domain/queries";
+import type { HistoryEntry } from "@/features/workout/domain/types";
+
+/** "2026-11-28 (sábado)" — the calendar date and its weekday, never confused with the routine day. */
+const dateLabel = (k: string) => k + " (" + WEEKDAYS[parseKey(k).getDay()].toLowerCase() + ")";
+const setsText = (x: HistoryEntry) => x.sets.map((st) => st[0] + "kg×" + st[1]).join(", ");
 
 export function coachContext(data: AppData, currentDayIdx: number, today = clock.today()): string {
   const L: string[] = [];
-  L.push("Hoy: " + today + " (" + WEEK[clock.todayIndex()] + "). Día de rutina que tiene abierto: " + (data.days[currentDayIdx]?.name ?? "-") + ".");
+  L.push("HOY es " + dateLabel(today) + ". Día de rutina abierto en la app: " + (data.days[currentDayIdx]?.name ?? "-") + ".");
+  L.push("Nota: cada sesión tiene una FECHA (día del calendario) y un DÍA DE RUTINA (qué rutina hizo, ej. la del miércoles hecha un sábado). No los confundas.");
+  // what was done today, computed by the app (the model must not reconstruct it)
+  const done = allEntries(data).filter((x) => x.date === today);
+  L.push("", "== LO QUE HIZO HOY (" + dateLabel(today) + ") ==");
+  if (!done.length) L.push("Todavía no registró ninguna serie hoy.");
+  for (const x of done) L.push("  " + x.name + " [rutina del " + (x.day || "?") + "]: " + setsText(x) + (x.instead ? " (en lugar de " + x.instead + ")" : ""));
   if (data.started) L.push("Empezó a usar la app: " + data.started + ".");
   L.push("Sobre el usuario: " + (data.aiAbout.trim() || "(no lo completó)"));
   if (data.body.length) L.push("Peso corporal (fecha kg): " + data.body.slice(-20).map((b) => b.d + " " + b.kg).join(", "));
@@ -29,13 +40,22 @@ export function coachContext(data: AppData, currentDayIdx: number, today = clock
   }
   const skipped = Object.keys(data.skipped).filter((k) => k >= addDays(today, -30));
   if (skipped.length) L.push("Semanas con días salteados (lunes): " + skipped.map((k) => k + ": " + data.skipped[k].join(", ")).join("; "));
-  L.push("", "== HISTORIAL por ejercicio (fecha díaRutina: kg×reps por serie) ==");
+  // last session of each routine day, in the order it was done
+  L.push("", "== ÚLTIMA SESIÓN DE CADA DÍA DE RUTINA ==");
+  for (const d of data.days) {
+    const ent = allEntries(data).filter((x) => x.day === d.name);
+    if (!ent.length) continue;
+    const last = ent.reduce((a, x) => (x.date > a ? x.date : a), "");
+    L.push("Rutina del " + d.name + " — hecha el " + dateLabel(last) + ":");
+    for (const x of ent.filter((y) => y.date === last)) L.push("  " + x.name + ": " + setsText(x));
+  }
+  L.push("", "== HISTORIAL COMPLETO por ejercicio (fecha · rutina del día: kg×reps de cada serie) ==");
   for (const h of Object.values(data.history)) {
     if (!h.length) continue;
     const last = h[h.length - 1];
     L.push(last.name + " [" + groupOfEntry(data, last) + "]" + (isAssisted(last.name) ? " (asistida: menos kg = mejor)" : ""));
     for (const x of h.slice(-15))
-      L.push("  " + x.date + " " + (x.day || "?") + ": " + x.sets.map((st) => st[0] + "×" + st[1]).join(", ") + (x.instead ? " (en lugar de " + x.instead + ")" : "") + (x.of ? " (variante de " + x.of + ")" : ""));
+      L.push("  " + dateLabel(x.date) + " · rutina del " + (x.day || "?") + ": " + setsText(x) + (x.instead ? " (en lugar de " + x.instead + ")" : "") + (x.of ? " (variante de " + x.of + ")" : ""));
   }
   const mon = mondayOf(today), per: Record<string, number> = {};
   for (const x of allEntries(data)) if (x.date >= mon && x.date <= today) { const g = groupOfEntry(data, x); per[g] = (per[g] || 0) + x.sets.length; }
