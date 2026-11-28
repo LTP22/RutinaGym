@@ -34,7 +34,7 @@ Deno.serve(async (req) => {
   const who = await fetch(url + "/auth/v1/user", { headers: { Authorization: auth, apikey: anon } });
   if (!who.ok) return json({ error: "Inicia sesión para usar el coach." }, 401);
 
-  const key = Deno.env.get("GEMINI_API_KEY");
+  const key = Deno.env.get("GEMINI_API_KEY") || Deno.env.get("AppSalud");
   if (!key) return json({ error: "Falta configurar la clave de Gemini en el servidor." }, 500);
 
   let body: { messages?: { r: string; t: string }[]; context?: string };

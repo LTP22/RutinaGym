@@ -210,13 +210,16 @@ main { max-width: 640px; margin: 0 auto; padding: 4px 16px calc(env(safe-area-in
 .link { background: none; border: 0; color: var(--accent); padding: 4px 0; font-weight: 700; font-size: .85rem; justify-self: start; }
 
 .ex-list { display: grid; gap: 8px; }
-.ex-row { border: 0; background: var(--surface-2); border-radius: 14px; padding: 11px 12px; display: grid; grid-template-columns: 1fr 86px auto; gap: 10px; align-items: center; text-align: left; }
+.ex-row { border: 0; background: var(--surface-2); border-radius: 14px; padding: 11px 12px; display: grid; grid-template-columns: 1fr 60px auto; gap: 10px; align-items: center; text-align: left; }
 .ex-row b { font-weight: 700; font-size: .92rem; display: block; overflow-wrap: anywhere; }
 .ex-row small { color: var(--muted); font-size: .75rem; }
 .ex-row .val { text-align: right; }
 .ex-row .val b { font-size: 1.1rem; }
 .ex-row .val small.up { color: var(--good); font-weight: 700; }
-.spark { width: 86px; height: 32px; }
+.ex-row .val small.down { color: var(--danger); font-weight: 700; }
+.ex-row .val { min-width: 64px; }
+.ex-row .val b { white-space: nowrap; }
+.spark { width: 60px; height: 30px; }
 .spark path { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .search { width: 100%; border: 1.5px solid var(--line); background: var(--surface-2); border-radius: 12px; padding: 11px 12px; font-size: 16px; }
 .chart { width: 100%; height: auto; display: block; }
@@ -487,7 +490,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); height: 30px; }
 .coach-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .coach-acts { display: flex; gap: 8px; padding-bottom: 6px; }
 .coach-acts .ghost { padding: 8px 12px; font-size: .82rem; white-space: nowrap; }
-body.coach-view .rest:not(:has(.rest-run)) { display: none; }
+body:not(.train-view) .rest:not(:has(.rest-run)) { display: none; } /* the idle rest button only belongs in Entrenar */
 .about { gap: 10px; }
 .about-ta, .coach-in { width: 100%; border-radius: 14px; border: 1.5px solid var(--line); background: var(--surface-2); color: var(--ink); font: inherit; font-size: 1rem; padding: 10px 12px; resize: none; }
 .chat { display: grid; gap: 10px; align-content: start; }
@@ -520,6 +523,7 @@ body.coach-view .rest { bottom: calc(env(safe-area-inset-bottom) + var(--nav-h) 
 .fwrap { display: grid; gap: 8px; }
 .fchips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
 .fchips::-webkit-scrollbar { display: none; }
+.fchips { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
 .fchip { flex: none; display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid var(--line); background: var(--surface-2); color: var(--ink); border-radius: 99px; padding: 7px 12px; font-size: .82rem; font-weight: 700; white-space: nowrap; }
 .fchip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .fchip:active { transform: scale(.96); }
@@ -1001,6 +1005,7 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
     else if (view === "coach") renderCoach();
     else renderSettings();
     document.body.classList.toggle("coach-view", view === "coach");
+    document.body.classList.toggle("train-view", view === "train");
   }
   function rerenderKeepScroll() { var y = window.scrollY; renderView(); window.scrollTo(0, y); }
 
@@ -2116,7 +2121,11 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
           listEl.appendChild(el("button", { class: "ex-row", type: "button", onclick: function () { progSel = k; progDay = progFDay; renderProg(); window.scrollTo(0, 0); } }, [
             el("span", null, [el("b", { text: last.name }), el("small", { text: h.length + (h.length === 1 ? " sesión" : " sesiones") + " · " + fmtDate(last.date) }), st ? el("span", { class: "tag warn", text: "Estancado" }) : null]),
             sparkline(h),
-            el("span", { class: "val" }, [el("b", { class: "wide num", text: fmt(last.kg) }), el("small", { class: diff > 0 ? "up" : null, text: diff > 0 ? "+" + fmt(diff) + " kg" : "kg" })])
+            (function () {
+              var better = isAssisted(last.name) ? diff < 0 : diff > 0, worse = isAssisted(last.name) ? diff > 0 : diff < 0;
+              return el("span", { class: "val" }, [el("b", { class: "wide num", text: fmt(last.kg) + " kg" }),
+                el("small", { class: better ? "up" : worse ? "down" : null, text: h.length < 2 ? "1ª vez" : diff ? (diff > 0 ? "+" : "−") + fmt(Math.abs(diff)) + " kg" : "igual" })]);
+            })()
           ]));
         });
       if (!listEl.children.length) listEl.appendChild(el("p", { class: "hint", text: q ? "No hay ejercicios con ese nombre." : "No hay ejercicios con ese filtro." }));
