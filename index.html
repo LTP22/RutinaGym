@@ -283,6 +283,9 @@ main { max-width: 640px; margin: 0 auto; padding: 4px 16px calc(env(safe-area-in
 .dex .schip { background: var(--surface); }
 .dex .schip.up { background: var(--good-soft); }
 .dex .schip.down { background: color-mix(in srgb, var(--danger) 12%, var(--surface)); }
+.prev-tabs { display: flex; gap: 6px; }
+.prev-tabs button { border: 1.5px solid var(--line); background: transparent; border-radius: 99px; padding: 5px 11px; font-size: .8rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+.prev-tabs button[aria-selected="true"] { background: var(--surface-2); border-color: var(--dc, var(--accent)); color: var(--ink); }
 /* Native feel: no double-tap zoom, no text selection or callouts on taps, no bounce */
 html { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body { overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
@@ -838,6 +841,7 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
   // ---------- views ----------
   var viewEl = document.getElementById("view");
   var openState = {}; // exercise id -> true/false chosen by the user
+  var prevPick = {}; // exercise id -> which day's "last time" is shown
   var justSet = null;
 
   function setView(v) {
@@ -1100,18 +1104,33 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
     ]));
     if (e.notes && !log.sub) body.appendChild(el("div", { class: "note", text: e.notes }));
     if (last) {
-      var sameDay = dayOfEntry(last) === dayName;
-      body.appendChild(el("div", { class: "prev" }, [
-        el("div", { class: "prev-h" }, [
-          el("span", { text: "Última vez" + (sameDay && dayName ? " el " + dayName.toLowerCase() : "") }),
-          el("span", { class: "num", text: fmtDate(last.date) })
-        ]),
-        setChips(last.sets)
+      // latest session (before today) on each routine day; one shown at a time, chosen with the day buttons
+      var byDay = [], seenDays = {}, hh = hist(name);
+      for (var k = hh.length - 1; k >= 0; k--) {
+        var dk = dayOfEntry(hh[k]) || "";
+        if (hh[k].date === TODAY || seenDays[dk]) continue;
+        seenDays[dk] = 1; byDay.push(hh[k]);
+      }
+      byDay.sort(function (a, b) { return (dayOfEntry(a) === dayName ? -1 : 0) - (dayOfEntry(b) === dayName ? -1 : 0); }); // this day first
+      var pick = prevPick[id] !== undefined && byDay[prevPick[id]] ? prevPick[id] : 0;
+      var shown = byDay[pick] || last;
+      var prevBox = el("div", { class: "prev" });
+      var tabs = null;
+      if (byDay.length > 1) {
+        tabs = el("div", { class: "prev-tabs", role: "tablist", "aria-label": "Última vez por día" });
+        byDay.forEach(function (sx, ix) {
+          var dn = dayOfEntry(sx) || "Sin día";
+          tabs.appendChild(el("button", { type: "button", role: "tab", "aria-selected": String(ix === pick), style: "--dc:" + dayColor(dn),
+            onclick: function () { prevPick[id] = ix; refreshTrain(id); } }, [el("i", { class: "ddot" }), dn]));
+        });
+      }
+      prevBox.appendChild(el("div", { class: "prev-h" }, [
+        el("span", { text: byDay.length > 1 ? "Última vez" : "Última vez" + (dayOfEntry(shown) ? " el " + dayOfEntry(shown).toLowerCase() : "") }),
+        el("span", { class: "num", text: fmtDate(shown.date) })
       ]));
-      // the same exercise on another routine day (usually with a different fatigue level)
-      var other = null, hh = hist(name);
-      for (var k = hh.length - 1; k >= 0; k--) if (hh[k].date !== TODAY && hh[k] !== last && dayOfEntry(hh[k]) && dayOfEntry(hh[k]) !== dayName) { other = hh[k]; break; }
-      if (other && sameDay) body.appendChild(el("div", { class: "prev other num", text: "El " + dayOfEntry(other).toLowerCase() + " (" + fmtDate(other.date) + "): " + other.sets.map(function (x) { return fmt(x[0]) + "×" + x[1]; }).join(" · ") }));
+      if (tabs) prevBox.appendChild(tabs);
+      prevBox.appendChild(setChips(shown.sets));
+      body.appendChild(prevBox);
     }
 
     var sets = el("div", { class: "sets" }, [el("div", { class: "set-h cond" }, [el("span", { text: "Serie" }), el("span", { text: "Kg" }), el("span", { text: "Reps" }), el("span", { text: "Hecha" })])]);
