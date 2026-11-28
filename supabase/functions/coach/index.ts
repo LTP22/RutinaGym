@@ -46,28 +46,55 @@ Deno.serve(async (req) => {
   while (msgs.length && msgs[0].role !== "user") msgs.shift();
   if (!msgs.length || msgs[msgs.length - 1].role !== "user") return json({ error: "Escribe una pregunta." }, 400);
 
-  const payload = {
+  const payload = (thinking: boolean) => ({
     systemInstruction: { parts: [{ text: SYSTEM + "\n\n=== DATOS DEL USUARIO ===\n" + context }] },
     contents: msgs,
-    generationConfig: { maxOutputTokens: 8192 },
-  };
+    generationConfig: { maxOutputTokens: 4096, ...(thinking ? { thinkingConfig: { thinkingLevel: "low" } } : {}) },
+  });
+  // Each attempt has a time limit (the platform stops the function at ~150 s); on timeout or overload
+  // try the lighter model. "low" thinking keeps answers fast; if a model rejects it, retry without it.
   let last = "";
+  const started = Date.now();
   for (const model of MODELS) {
-    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-      body: JSON.stringify(payload),
-    });
-    if (r.ok) {
-      const d = await r.json();
-      const parts = d?.candidates?.[0]?.content?.parts || [];
-      const text = parts.filter((p: { thought?: boolean }) => !p.thought).map((p: { text?: string }) => p.text || "").join("").trim();
-      if (text) return json({ text, model });
-      last = "La IA no devolvió respuesta. Prueba reformular la pregunta.";
-      continue;
+    for (const thinking of [true, false]) {
+      const left = 140000 - (Date.now() - started);
+      if (left < 5000) break;
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), Math.min(55000, left));
+      const t0 = Date.now();
+      let r: Response;
+      try {
+        r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+          body: JSON.stringify(payload(thinking)),
+          signal: ctrl.signal,
+        });
+      } catch (e) {
+        clearTimeout(timer);
+        console.log("coach", model, "thinking:" + thinking, "error after", Date.now() - t0, "ms", String(e));
+        last = "La IA tardó demasiado en responder. Prueba de nuevo.";
+        break; // next model
+      }
+      clearTimeout(timer);
+      console.log("coach", model, "thinking:" + thinking, "status", r.status, "in", Date.now() - t0, "ms");
+      if (r.ok) {
+        const d = await r.json();
+        const parts = d?.candidates?.[0]?.content?.parts || [];
+        const text = parts.filter((p: { thought?: boolean }) => !p.thought).map((p: { text?: string }) => p.text || "").join("").trim();
+        if (text) return json({ text, model });
+        console.log("coach empty answer", JSON.stringify(d).slice(0, 500));
+        last = "La IA no devolvió respuesta. Prueba reformular la pregunta.";
+        break;
+      }
+      const errText = (await r.text()).slice(0, 500);
+      console.log("coach error body", errText);
+      if (r.status === 400 && thinking) continue; // maybe thinkingConfig not supported: retry without it
+      last = r.status === 429 ? "Se alcanzó el límite gratuito de la IA por ahora. Prueba en un rato."
+        : r.status === 400 || r.status === 403 ? "La clave de la IA no es válida o no tiene acceso (" + r.status + ")."
+        : "La IA no está disponible ahora (" + r.status + ").";
+      break;
     }
-    last = r.status === 429 ? "Se alcanzó el límite gratuito de la IA por ahora. Prueba en un rato." : "La IA no está disponible ahora (" + r.status + ").";
-    if (![429, 404, 500, 503].includes(r.status)) break;
   }
   return json({ error: last }, 502);
 });
