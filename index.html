@@ -322,7 +322,7 @@ main { max-width: 640px; margin: 0 auto; padding: 4px 16px calc(env(safe-area-in
 .sr-t b { display: block; font-weight: 800; font-size: .9rem; }
 .sr-t small { color: var(--muted); font-size: .74rem; line-height: 1.35; display: block; }
 .sum-row .trend { font-size: .85rem; white-space: nowrap; }
-.sum-more { border: 0; background: var(--surface-2); color: var(--text); border-radius: 14px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: .92rem; width: 100%; }
+.sum-more { border: 0; background: var(--surface-2); color: var(--ink); border-radius: 14px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: .92rem; width: 100%; }
 .sum-more .chev { font-size: 1.3rem; line-height: 1; color: var(--muted); }
 .sum-more:active { transform: scale(.98); }
 .sg { grid-template-columns: 1fr auto 64px; }
@@ -489,11 +489,11 @@ input[type="range"] { width: 100%; accent-color: var(--accent); height: 30px; }
 .coach-acts .ghost { padding: 8px 12px; font-size: .82rem; white-space: nowrap; }
 body.coach-view .rest:not(:has(.rest-run)) { display: none; }
 .about { gap: 10px; }
-.about-ta, .coach-in { width: 100%; border-radius: 14px; border: 1.5px solid var(--line); background: var(--surface-2); color: var(--text); font: inherit; font-size: 1rem; padding: 10px 12px; resize: none; }
+.about-ta, .coach-in { width: 100%; border-radius: 14px; border: 1.5px solid var(--line); background: var(--surface-2); color: var(--ink); font: inherit; font-size: 1rem; padding: 10px 12px; resize: none; }
 .chat { display: grid; gap: 10px; align-content: start; }
 .chat-empty p { color: var(--muted); font-size: .95rem; line-height: 1.45; margin: 0; }
 .ideas { display: grid; gap: 8px; }
-.idea { border: 1.5px solid var(--line); background: var(--surface); color: var(--text); border-radius: 14px; padding: 12px 14px; text-align: left; font-weight: 700; font-size: .9rem; }
+.idea { border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 14px; padding: 12px 14px; text-align: left; font-weight: 700; font-size: .9rem; }
 .idea:active { transform: scale(.98); }
 .msg { max-width: 88%; padding: 10px 14px; border-radius: 18px; font-size: .95rem; line-height: 1.45; overflow-wrap: anywhere; -webkit-user-select: text; user-select: text; }
 .msg.me { justify-self: end; background: var(--accent); color: #fff; border-bottom-right-radius: 6px; white-space: pre-wrap; }
@@ -515,6 +515,14 @@ body.coach-view .rest:not(:has(.rest-run)) { display: none; }
 body.coach-view main { padding-bottom: calc(env(safe-area-inset-bottom) + var(--nav-h) + 90px); }
 body.coach-view .rest { bottom: calc(env(safe-area-inset-bottom) + var(--nav-h) + 72px); }
 .tabbar button { font-size: .66rem; }
+
+/* Progreso: filters by day and muscle */
+.fwrap { display: grid; gap: 8px; }
+.fchips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+.fchips::-webkit-scrollbar { display: none; }
+.fchip { flex: none; display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid var(--line); background: var(--surface-2); color: var(--ink); border-radius: 99px; padding: 7px 12px; font-size: .82rem; font-weight: 700; white-space: nowrap; }
+.fchip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.fchip:active { transform: scale(.96); }
 </style>
 </head>
 <body>
@@ -1728,7 +1736,7 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
   }
 
   // ----- Progreso -----
-  var progSel = null, progQuery = "", progMetric = "kg", progDay = "all";
+  var progSel = null, progQuery = "", progMetric = "kg", progDay = "all", progFDay = "all", progFGroup = "all";
   function mondayOf(dateKey) {
     var p = dateKey.split("-"), d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
     d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
@@ -2065,26 +2073,57 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
     }
     var search = el("input", { class: "search", type: "search", placeholder: "Buscar ejercicio", value: progQuery, "aria-label": "Buscar ejercicio" });
     var listEl = el("div", { class: "ex-list" });
+    // filters: routine day and muscle
+    var fDays = [], fGroups = [];
+    keys.forEach(function (k) { state.history[k].forEach(function (x) { if (x.day && fDays.indexOf(x.day) < 0) fDays.push(x.day); }); var g = groupOfEntry(state.history[k][state.history[k].length - 1]); if (fGroups.indexOf(g) < 0) fGroups.push(g); });
+    fDays.sort(function (a, b) { return WEEK.indexOf(a) - WEEK.indexOf(b); });
+    var GORDER = Object.keys(GROUP_COLORS);
+    fGroups.sort(function (a, b) { var ia = GORDER.indexOf(a), ib = GORDER.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
+    if (fDays.indexOf(progFDay) < 0) progFDay = "all";
+    if (fGroups.indexOf(progFGroup) < 0) progFGroup = "all";
+    function chipRow(label, items, cur, color, pick) {
+      var row = el("div", { class: "fchips", role: "group", "aria-label": label });
+      ["all"].concat(items).forEach(function (v) {
+        row.appendChild(el("button", { type: "button", class: "fchip", "aria-pressed": String(cur === v), onclick: function () { pick(v); } },
+          v === "all" ? [label === "Día" ? "Todos los días" : "Todos los músculos"] : [el("i", { class: "ddot", style: "--dc:" + color(v) }), v]));
+      });
+      return row;
+    }
+    var filters = el("div", { class: "fwrap" });
+    function drawFilters() {
+      filters.innerHTML = "";
+      if (fDays.length > 1) filters.appendChild(chipRow("Día", fDays, progFDay, dayColor, function (v) { progFDay = v; drawFilters(); fill(); }));
+      if (fGroups.length > 1) filters.appendChild(chipRow("Músculo", fGroups, progFGroup, function (g) { return GROUP_COLORS[g] || "var(--accent)"; }, function (v) { progFGroup = v; drawFilters(); fill(); }));
+    }
+    drawFilters();
     function fill() {
       listEl.innerHTML = "";
       var q = keyOf(progQuery);
-      keys.filter(function (k) { return !q || k.indexOf(q) >= 0; })
+      keys.filter(function (k) {
+          var h0 = state.history[k];
+          if (q && k.indexOf(q) < 0) return false;
+          if (progFGroup !== "all" && groupOfEntry(h0[h0.length - 1]) !== progFGroup) return false;
+          if (progFDay !== "all" && !h0.some(function (x) { return x.day === progFDay; })) return false;
+          return true;
+        })
         .sort(function (a, b) { var ha = state.history[a], hb = state.history[b]; return ha[ha.length - 1].date < hb[hb.length - 1].date ? 1 : -1; })
         .forEach(function (k) {
-          var h = state.history[k], last = h[h.length - 1], diff = Math.round((last.kg - h[0].kg) * 10) / 10, dl = [];
+          var h = state.history[k];
+          if (progFDay !== "all") h = h.filter(function (x) { return x.day === progFDay; }); // that day's own progress
+          var last = h[h.length - 1], diff = Math.round((last.kg - h[0].kg) * 10) / 10, dl = [];
           h.forEach(function (x) { if (dl.indexOf(x.day || "") < 0) dl.push(x.day || ""); });
           var st = dl.some(function (d) { return stalled(h.filter(function (x) { return (x.day || "") === d; })); });
-          listEl.appendChild(el("button", { class: "ex-row", type: "button", onclick: function () { progSel = k; progDay = "all"; renderProg(); window.scrollTo(0, 0); } }, [
+          listEl.appendChild(el("button", { class: "ex-row", type: "button", onclick: function () { progSel = k; progDay = progFDay; renderProg(); window.scrollTo(0, 0); } }, [
             el("span", null, [el("b", { text: last.name }), el("small", { text: h.length + (h.length === 1 ? " sesión" : " sesiones") + " · " + fmtDate(last.date) }), st ? el("span", { class: "tag warn", text: "Estancado" }) : null]),
             sparkline(h),
             el("span", { class: "val" }, [el("b", { class: "wide num", text: fmt(last.kg) }), el("small", { class: diff > 0 ? "up" : null, text: diff > 0 ? "+" + fmt(diff) + " kg" : "kg" })])
           ]));
         });
-      if (!listEl.children.length) listEl.appendChild(el("p", { class: "hint", text: "No hay ejercicios con ese nombre." }));
+      if (!listEl.children.length) listEl.appendChild(el("p", { class: "hint", text: q ? "No hay ejercicios con ese nombre." : "No hay ejercicios con ese filtro." }));
     }
     search.addEventListener("input", function () { progQuery = search.value; fill(); });
     fill();
-    panel.appendChild(search); panel.appendChild(listEl);
+    panel.appendChild(search); panel.appendChild(filters); panel.appendChild(listEl);
     viewEl.appendChild(panel);
   }
 
