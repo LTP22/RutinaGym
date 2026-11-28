@@ -274,7 +274,7 @@ main { max-width: 640px; margin: 0 auto; padding: 4px 16px calc(env(safe-area-in
 /* Calendar day detail */
 .day-ex { display: grid; gap: 10px; }
 .dex { border: 0; background: var(--surface-2); border-radius: 16px; padding: 12px; display: grid; gap: 8px; text-align: left; width: 100%; transition: transform .08s ease; }
-.dex:active { transform: scale(.98); }
+.dex-h:active { opacity: .7; }
 .dex-h { display: flex; align-items: center; gap: 8px; }
 .dex-n { font-weight: 800; font-size: 1rem; flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .dex-go { color: var(--muted); display: grid; transform: rotate(-90deg); }
@@ -286,6 +286,44 @@ main { max-width: 640px; margin: 0 auto; padding: 4px 16px calc(env(safe-area-in
 .prev-tabs { display: flex; gap: 6px; }
 .prev-tabs button { border: 1.5px solid var(--line); background: transparent; border-radius: 99px; padding: 5px 11px; font-size: .8rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
 .prev-tabs button[aria-selected="true"] { background: var(--surface-2); border-color: var(--dc, var(--accent)); color: var(--ink); }
+.dex { cursor: default; }
+.dex-h { border: 0; background: none; padding: 0; width: 100%; text-align: left; display: flex; align-items: center; gap: 8px; }
+.dex-b { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
+.dex-edit { border: 1.5px solid var(--line); background: transparent; border-radius: 10px; padding: 6px 10px; font-weight: 700; font-size: .78rem; color: var(--muted); flex: none; }
+.variants { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.variants .vlabel { font-size: .7rem; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-right: 2px; }
+.variants button { border: 1.5px solid var(--line); background: transparent; border-radius: 99px; padding: 6px 12px; font-weight: 700; font-size: .84rem; color: var(--muted); }
+.variants button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--ink); }
+.tag.extra { background: var(--surface-2); color: var(--muted); }
+.seg.seg2 { grid-template-columns: 1fr 1fr; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pa-sets { display: grid; gap: 6px; }
+.pa-row { display: grid; grid-template-columns: 30px 1fr 14px 1fr 40px; gap: 6px; align-items: center; }
+.pa-row .n { text-align: center; color: var(--muted); }
+.pa-row .x { text-align: center; color: var(--muted); }
+.pa-row input { width: 100%; height: 44px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface-2); text-align: center; font-family: var(--font-display); font-stretch: 112%; font-weight: 800; font-size: 1.05rem; }
+.pa-rm { height: 40px; border-radius: 10px; border: 0; background: transparent; color: var(--muted); font-size: 1rem; }
+/* Summary */
+.sum { gap: 10px; }
+.sum-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+.sum-t { font-size: 1.5rem; display: block; margin-top: 4px; line-height: 1.05; }
+.sum-t.good { color: var(--good); } .sum-t.bad { color: var(--danger); } .sum-t.mid { color: var(--gold); }
+.sum-n { font-size: .78rem; color: var(--muted); font-weight: 700; white-space: nowrap; }
+.sum-bar { display: flex; height: 12px; border-radius: 99px; overflow: hidden; background: var(--line); gap: 2px; }
+.sum-bar .u { background: var(--good); } .sum-bar .f { background: var(--muted); opacity: .5; } .sum-bar .d { background: var(--danger); }
+.sum-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: .8rem; font-weight: 700; color: var(--muted); }
+.sum-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sum-legend i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.sum-legend .u i { background: var(--good); } .sum-legend .f i { background: var(--muted); } .sum-legend .d i { background: var(--danger); }
+.sum-groups { display: grid; gap: 6px; }
+.sg { display: grid; grid-template-columns: 1fr auto 70px; gap: 10px; align-items: center; font-size: .88rem; font-weight: 600; }
+.sg-c { color: var(--muted); font-size: .76rem; }
+.sg .trend { text-align: right; font-size: .85rem; }
+.sum-row { border: 0; background: var(--surface-2); border-radius: 14px; padding: 10px 12px; display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; text-align: left; width: 100%; }
+.sum-row:active { transform: scale(.98); }
+.sr-t b { display: block; font-weight: 800; font-size: .9rem; }
+.sr-t small { color: var(--muted); font-size: .74rem; line-height: 1.35; display: block; }
+.sum-row .trend { font-size: .85rem; white-space: nowrap; }
 /* Native feel: no double-tap zoom, no text selection or callouts on taps, no bounce */
 html { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body { overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
@@ -473,6 +511,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); height: 30px; }
       <div class="field"><label for="f-kg">Peso base</label><input id="f-kg" inputmode="decimal" placeholder="kg"></div>
     </div>
     <div class="field"><label for="f-day">Día</label><select id="f-day"></select></div>
+    <div class="field"><label for="f-variants">Variantes (opcional)</label><input id="f-variants" placeholder="Ej: máquina, polea, discos"><small class="hint">Sepáralas con comas. Cada variante guarda su propio progreso y eliges cuál hiciste al entrenar.</small></div>
     <div class="field"><label for="f-notes">Notas</label><textarea id="f-notes" placeholder="Técnica, descanso, sensaciones…"></textarea></div>
     <label class="row-set" for="f-on"><span>Activo en la rutina<small>Si lo apagas, queda guardado pero no aparece en el entrenamiento.</small></span><input type="checkbox" class="switch" id="f-on"></label>
     <div class="btns" id="move"><button type="button" class="btn" id="up" style="flex:1">↑ Subir</button><button type="button" class="btn" id="down" style="flex:1">↓ Bajar</button></div>
@@ -499,6 +538,50 @@ input[type="range"] { width: 100%; accent-color: var(--accent); height: 30px; }
   <div class="grip"></div>
   <h2 id="menu-title" class="wide">Opciones</h2>
   <div class="menu" id="menu"></div>
+</section>
+
+<section class="sheet" id="sheet-add" role="dialog" aria-modal="true" aria-labelledby="add-title">
+  <div class="grip"></div>
+  <h2 id="add-title" class="wide">Agregar ejercicio</h2>
+  <form class="form" id="add-form" autocomplete="off">
+    <div class="field"><label for="ad-name">Ejercicio</label><input id="ad-name" list="all-ex-add" required placeholder="Busca uno o escribe uno nuevo"><datalist id="all-ex-add"></datalist></div>
+    <div class="quick" id="ad-quick"></div>
+    <div class="row3">
+      <div class="field" style="grid-column: span 1"><label for="ad-group">Grupo</label><input id="ad-group" list="groups" placeholder="Pecho"></div>
+      <div class="field"><label for="ad-sets">Series</label><input id="ad-sets" inputmode="numeric" placeholder="3"></div>
+      <div class="field"><label for="ad-reps">Reps</label><input id="ad-reps" placeholder="12"></div>
+    </div>
+    <div class="seg seg2" id="ad-where" role="group" aria-label="Dónde agregarlo">
+      <button type="button" data-w="today" aria-pressed="true">Solo hoy</button>
+      <button type="button" data-w="routine" aria-pressed="false" id="ad-where-routine">A mi rutina</button>
+    </div>
+    <p class="hint" id="ad-hint"></p>
+    <div class="btns"><button type="button" class="btn" data-close>Cancelar</button><button type="submit" class="btn primary">Agregar</button></div>
+  </form>
+</section>
+
+<section class="sheet" id="sheet-past" role="dialog" aria-modal="true" aria-labelledby="past-title">
+  <div class="grip"></div>
+  <h2 id="past-title" class="wide">Registrar ejercicio</h2>
+  <form class="form" id="past-form" autocomplete="off">
+    <div class="field"><label for="pa-name">Ejercicio</label><input id="pa-name" list="all-ex-past" required placeholder="Busca uno o escribe uno nuevo"><datalist id="all-ex-past"></datalist></div>
+    <div class="quick" id="pa-quick"></div>
+    <div class="row2">
+      <div class="field"><label for="pa-day">Rutina del día</label><select id="pa-day"></select></div>
+      <div class="field"><label for="pa-group">Grupo</label><input id="pa-group" list="groups" placeholder="Pecho"></div>
+    </div>
+    <div class="field">
+      <label>Series</label>
+      <div class="pa-sets" id="pa-sets"></div>
+      <button type="button" class="link" id="pa-addset">+ Agregar serie</button>
+    </div>
+    <p class="hint" id="pa-msg" role="status"></p>
+    <div class="btns">
+      <button type="button" class="btn danger" id="pa-del" hidden>Borrar</button>
+      <button type="button" class="btn" data-close>Cancelar</button>
+      <button type="submit" class="btn primary" id="pa-save">Guardar</button>
+    </div>
+  </form>
 </section>
 
 <div class="toast" id="toast" role="status"></div>
@@ -643,6 +726,9 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
     var a = s.alert || {};
     s.alert = { sound: a.sound !== false, volume: typeof a.volume === "number" ? a.volume : 0.6, tone: a.tone || "beep", warn10: !!a.warn10, vibrate: a.vibrate !== false };
     s.days.forEach(function (d) { (d.ex || (d.ex = [])).forEach(function (e) { if (!e.id) e.id = uid(); delete e.done; }); });
+    // exercises added "only for today" leave the list the next day (their history stays)
+    var tk = todayKey();
+    s.days.forEach(function (d) { d.ex = d.ex.filter(function (e) { return !e.extraDate || e.extraDate >= tk; }); });
     return s;
   }
 
@@ -751,7 +837,7 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
     }
     return any;
   }
-  function bestBefore(name) { var b = null; hist(name).forEach(function (s) { if (s.date !== TODAY && (b === null || s.kg > b)) b = s.kg; }); return b; }
+  function bestBefore(name) { if (isAssisted(name)) return null; var b = null; hist(name).forEach(function (s) { if (s.date !== TODAY && (b === null || s.kg > b)) b = s.kg; }); return b; }
   function freshSets(e, name, n) {
     var last = lastSession(name, dayOfEx(e)), out = [];
     for (var i = 0; i < n; i++) {
@@ -762,10 +848,18 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
     }
     return out;
   }
-  function performed(e) { return (e.log && e.log.date === TODAY && e.log.sub) || e.name; }
+  function nameWithVariant(e, v) { return v ? e.name + " (" + v + ")" : e.name; }
+  function defaultVariant(e) { var vs = e.variants || []; if (!vs.length) return null; return e.lastVariant && vs.indexOf(e.lastVariant) >= 0 ? e.lastVariant : vs[0]; }
+  function performed(e) {
+    if (!e.log || e.log.date !== TODAY) return e.name;
+    return e.log.sub || nameWithVariant(e, e.log.variant);
+  }
   function logFor(e) {
     var n = Math.max(1, parseInt(e.sets, 10) || 3);
-    if (!e.log || e.log.date !== TODAY) e.log = { date: TODAY, sub: null, sets: freshSets(e, e.name, n) };
+    if (!e.log || e.log.date !== TODAY) { var v0 = defaultVariant(e); e.log = { date: TODAY, sub: null, variant: v0, sets: freshSets(e, nameWithVariant(e, v0), n) }; }
+    if (!e.log.sub && e.variants && e.variants.length && e.variants.indexOf(e.log.variant) < 0 && !e.log.sets.some(function (x) { return x.done; })) {
+      e.log.variant = defaultVariant(e); e.log.sets = freshSets(e, nameWithVariant(e, e.log.variant), n);
+    }
     var s = e.log.sets;
     while (s.length < n) { var f = freshSets(e, performed(e), n); s.push(f[s.length]); }
     if (s.length > n) s.length = n;
@@ -785,7 +879,7 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
     var dayName = "";
     state.days.forEach(function (d) { if (d.ex.indexOf(e) >= 0) dayName = d.name; });
     var entry = { date: TODAY, name: name, kg: top, sets: sets, day: dayName, group: e.group || "" };
-    if (name !== e.name) entry.instead = e.name;
+    if (e.log.sub) entry.instead = e.name; else if (name !== e.name) entry.of = e.name; // "of": a variant of this routine exercise
     if (idx >= 0) h[idx] = entry; else { h.push(entry); h.sort(function (a, b) { return a.date < b.date ? -1 : 1; }); }
     if (name === e.name) e.kg = top;
   }
@@ -816,7 +910,7 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
     Object.keys(state.history).forEach(function (k) {
       state.history[k].forEach(function (s) {
         if (s.day) return;
-        var days = daysWithExercise(s.instead || s.name);
+        var days = daysWithExercise(s.instead || s.of || s.name);
         if (days.length === 1) { s.day = days[0]; markMonth(s.date); changed = true; }
       });
     });
@@ -859,7 +953,7 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
   function rerenderKeepScroll() { var y = window.scrollY; renderView(); window.scrollTo(0, y); }
 
   // ----- Entrenar -----
-  function activeOf(d) { return d.ex.filter(function (e) { return !e.off; }); }
+  function activeOf(d) { return d.ex.filter(function (e) { return !e.off && !(e.extraDate && e.extraDate !== TODAY); }); }
   function groupNames(list) { var o = []; list.forEach(function (e) { var g = e.group || "Otros"; if (o.indexOf(g) < 0) o.push(g); }); return o; }
 
   // which routine days were trained this week (Mon..today), by routine day name
@@ -869,7 +963,7 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
     // exercises of each routine day with at least one set marked this week (a swap counts for the original)
     var marked = {};
     Object.keys(state.history).forEach(function (k) { state.history[k].forEach(function (s) {
-      if (s.date >= monKey && s.date <= TODAY && s.day) (marked[s.day] || (marked[s.day] = {}))[keyOf(s.instead || s.name)] = 1;
+      if (s.date >= monKey && s.date <= TODAY && s.day) (marked[s.day] || (marked[s.day] = {}))[keyOf(s.instead || s.of || s.name)] = 1;
     }); });
     var did = {}, prog = {}, pending = [];
     state.days.forEach(function (d, i) {
@@ -1047,7 +1141,7 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
       });
       viewEl.appendChild(ol);
     }
-    viewEl.appendChild(el("button", { class: "add", type: "button", text: "+ Agregar ejercicio", onclick: function () { openEdit(null); } }));
+    viewEl.appendChild(el("button", { class: "add", type: "button", text: "+ Agregar ejercicio", onclick: function () { openAdd(); } }));
   }
 
   function setChips(sets, cmp) {
@@ -1084,7 +1178,7 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
     var head = el("button", { class: "card-head", type: "button", "aria-expanded": String(open), onclick: function () { openState[id] = !open; refreshTrain(id); } }, [
       mini,
       el("div", { class: "head-txt" }, [
-        el("span", { class: "ex-name" }, [name, " ", log.sub ? el("span", { class: "tag swap", text: "Cambio" }) : null, prToday ? el("span", { class: "tag", text: "Récord" }) : null]),
+        el("span", { class: "ex-name" }, [name, " ", log.sub ? el("span", { class: "tag swap", text: "Cambio" }) : null, e.extraDate ? el("span", { class: "tag extra", text: "Solo hoy" }) : null, prToday ? el("span", { class: "tag", text: "Récord" }) : null]),
         meta
       ]),
       el("span", { html: ICON.chev })
@@ -1102,6 +1196,13 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
         x.log.sub = null; x.log.sets = freshSets(x, x.name, x.log.sets.length); persist(); refreshTrain(id);
       } })
     ]));
+    if (!log.sub && e.variants && e.variants.length) {
+      var vrow = el("div", { class: "variants", role: "group", "aria-label": "Variante" }, [el("span", { class: "vlabel", text: "Variante" })]);
+      e.variants.forEach(function (v) {
+        vrow.appendChild(el("button", { type: "button", "aria-pressed": String(log.variant === v), text: v, onclick: function () { changeVariant(id, v); } }));
+      });
+      body.appendChild(vrow);
+    }
     if (e.notes && !log.sub) body.appendChild(el("div", { class: "note", text: e.notes }));
     if (last) {
       // latest session (before today) on each routine day; one shown at a time, chosen with the day buttons
@@ -1188,6 +1289,13 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
     var s = e.log.sets[si]; if (!s) return;
     var name = performed(e), best = bestBefore(name);
     s.kg = num(kgText); s.reps = num(repText);
+    if (!s.done && (s.kg === null || !s.reps)) {
+      // nothing to save without both numbers: say so instead of silently not recording it
+      toast(s.kg === null ? "Escribe los kg (0 si es sin peso)" : "Escribe las reps");
+      var miss = document.querySelector('#card-' + id + ' input[data-f="' + (s.kg === null ? "kg" : "reps") + '"][data-si="' + si + '"]');
+      if (miss) miss.focus();
+      return;
+    }
     var wasPr = best !== null && num(s.kg) > best;
     s.done = !s.done;
     if (s.done && current !== TODAY_IDX) state.todayPick = { date: TODAY, idx: current };
@@ -1354,6 +1462,8 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
         el("h2", { class: "wide", text: WD[dt.getDay()] + " " + Number(p[2]) + " de " + MONTHS[Number(p[1]) - 1].toLowerCase() }),
         routine.length ? el("p", { class: "lede", text: "Rutina del " + routine.join(" y ").toLowerCase() }) : null
       ]);
+      var regBtn = calSel < TODAY ? el("button", { class: "add", type: "button", text: list ? "+ Registrar otro ejercicio este día" : "+ Registrar un ejercicio este día", onclick: function () { openPast(calSel, null); } })
+        : el("p", { class: "hint", text: "Para registrar lo de hoy usa Entrenar." });
       if (!list) dp.appendChild(el("p", { class: "lede", text: calSel === TODAY ? "Hoy todavía no marcaste series." : "No hay series registradas este día." }));
       else {
         // day summary
@@ -1382,8 +1492,8 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
             trend = pct > 0 ? { c: "up", t: "▲ " + pct + "%" } : pct < 0 ? { c: "down", t: "▼ " + Math.abs(pct) + "%" } : { c: "", t: "= igual" };
           }
           var g = s.group || groupOfEntry(s);
-          ul.appendChild(el("button", { class: "dex", type: "button", "aria-label": s.name + ", ver progreso", onclick: function () { progSel = keyOf(s.name); progDay = d || "all"; setView("prog"); } }, [
-            el("div", { class: "dex-h" }, [
+          ul.appendChild(el("div", { class: "dex" }, [
+            el("button", { class: "dex-h", type: "button", "aria-label": s.name + ", ver progreso", onclick: function () { progSel = keyOf(s.name); progDay = d || "all"; setView("prog"); } }, [
               el("span", { class: "group-dot", style: "background:" + (GROUP_COLORS[g] || "var(--accent)") }),
               el("b", { class: "dex-n", text: s.name }),
               trend ? el("span", { class: "trend " + trend.c, text: trend.t }) : null,
@@ -1395,13 +1505,17 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
               el("span", { class: "num", text: "máx " + fmt(s.kg) + " kg" }),
               s.instead ? el("span", { text: "en vez de " + s.instead }) : null
             ]),
-            setChips(s.sets, prev ? prev.sets : null)
+            el("div", { class: "dex-b" }, [
+              setChips(s.sets, prev ? prev.sets : null),
+              s.date === TODAY ? null : el("button", { class: "dex-edit", type: "button", text: "Editar", "aria-label": "Editar " + s.name, onclick: function () { openPast(s.date, s); } })
+            ])
           ]));
         });
         if (list.some(function (s) { return hist(s.name).some(function (x) { return x.date < s.date && (!dayOfEntry(s) || dayOfEntry(x) === dayOfEntry(s)); }); }))
           dp.appendChild(el("p", { class: "hint" }, [el("span", { class: "key kup" }), " mejor  ", el("span", { class: "key kdown" }), " peor que la vez anterior del mismo día · % = cambio de trabajo total"]));
         dp.appendChild(ul);
       }
+      dp.appendChild(regBtn);
       viewEl.appendChild(dp);
     }
   }
@@ -1427,13 +1541,150 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
   }
   function groupOfEntry(s) { if (s.group) return s.group; var e = routineExercise(s.instead || s.name); return e ? e.group : "Otros"; }
   function allEntries() { var out = []; Object.keys(state.history).forEach(function (k) { state.history[k].forEach(function (s) { out.push(s); }); }); return out; }
-  function prList(h) { var best = -Infinity, out = []; h.forEach(function (s, i) { if (i > 0 && s.kg > best) out.push(s); if (s.kg > best) best = s.kg; }); return out; }
+  // ---------- summary: how am I doing ----------
+  function isAssisted(name) { return /asistid/i.test(name || ""); }
+  function setsTxt(s) { return s.sets.map(function (x) { return fmt(x[0]) + "×" + x[1]; }).join(" "); }
+  // compare one session with the previous one of the same exercise and routine day
+  function compareSessions(prev, now, assisted) {
+    var rP = prev.sets.reduce(function (a, x) { return a + x[1]; }, 0), rN = now.sets.reduce(function (a, x) { return a + x[1]; }, 0);
+    var r = compareRaw(prev, now, assisted, rP, rN); r.reps = rN - rP; return r;
+  }
+  function changeText(c) {
+    if (c.pct) return (c.dir > 0 ? "▲ " : c.dir < 0 ? "▼ " : "= ") + (c.pct > 0 ? "+" : "") + c.pct + "%";
+    if (c.dir && c.reps) return (c.dir > 0 ? "▲ +" : "▼ ") + c.reps + " reps";
+    return "= igual";
+  }
+  function compareRaw(prev, now, assisted, rP, rN) {
+    if (assisted) {
+      // the weight is help from the machine: less help = stronger
+      if (now.kg < prev.kg) return { dir: 1, pct: Math.round((prev.kg - now.kg) / prev.kg * 100) };
+      if (now.kg > prev.kg) return { dir: -1, pct: -Math.round((now.kg - prev.kg) / prev.kg * 100) };
+      var d = rN - rP; return { dir: d >= 2 ? 1 : d <= -2 ? -1 : 0, pct: rP ? Math.round(d / rP * 100) : 0 };
+    }
+    var eP = sessionE1rm(prev), eN = sessionE1rm(now), pct = eP ? (eN - eP) / eP * 100 : 0;
+    if (Math.abs(pct) < 2) { var d2 = rN - rP; if (now.kg === prev.kg && Math.abs(d2) >= 3) return { dir: d2 > 0 ? 1 : -1, pct: Math.round(pct) }; return { dir: 0, pct: Math.round(pct) }; }
+    return { dir: pct > 0 ? 1 : -1, pct: Math.round(pct) };
+  }
+  function summaryLines() {
+    var cutoff = addDays(TODAY, -21), lines = [];
+    Object.keys(state.history).forEach(function (k) {
+      var h = state.history[k], byDay = {};
+      h.forEach(function (s) { var d = dayOfEntry(s) || ""; (byDay[d] || (byDay[d] = [])).push(s); });
+      Object.keys(byDay).forEach(function (d) {
+        var hd = byDay[d];
+        if (hd.length < 2 || hd[hd.length - 1].date < cutoff) return;
+        var now = hd[hd.length - 1], prev = hd[hd.length - 2], first = hd[0], assisted = isAssisted(now.name);
+        var c = compareSessions(prev, now, assisted), total = compareSessions(first, now, assisted);
+        lines.push({ k: k, day: d, name: now.name, group: groupOfEntry(now), now: now, prev: prev, first: first, n: hd.length, c: c, total: total,
+          stalled: !assisted && stalled(hd), assisted: assisted });
+      });
+    });
+    return lines;
+  }
+  function fatigueInsights() {
+    // same exercise on two routine days: is one day consistently weaker? (fatigue, not regression)
+    var out = [];
+    Object.keys(state.history).forEach(function (k) {
+      var h = state.history[k], byDay = {};
+      h.forEach(function (s) { var d = dayOfEntry(s); if (d) (byDay[d] || (byDay[d] = [])).push(s); });
+      var ds = Object.keys(byDay); if (ds.length < 2 || isAssisted(h[0].name)) return;
+      var avg = ds.map(function (d) { var xs = byDay[d].slice(-2); return { d: d, v: xs.reduce(function (a, s) { return a + sessionE1rm(s); }, 0) / xs.length }; });
+      avg.sort(function (a, b) { return b.v - a.v; });
+      var gap = Math.round((avg[0].v - avg[avg.length - 1].v) / avg[0].v * 100);
+      if (gap >= 8) out.push({ k: k, name: h[h.length - 1].name, strong: avg[0].d, weak: avg[avg.length - 1].d, gap: gap });
+    });
+    return out.sort(function (a, b) { return b.gap - a.gap; });
+  }
+  function summaryPanel() {
+    var lines = summaryLines();
+    var p = el("section", { class: "panel sum" });
+    if (lines.length < 3) {
+      p.appendChild(el("div", { class: "eyebrow cond", text: "Resumen" }));
+      p.appendChild(el("p", { class: "lede", text: "Cuando repitas cada ejercicio al menos dos veces el mismo día de rutina, acá vas a ver si estás mejorando, estable o bajando." }));
+      return p;
+    }
+    var up = lines.filter(function (l) { return l.c.dir > 0; }), down = lines.filter(function (l) { return l.c.dir < 0; }), flat = lines.filter(function (l) { return l.c.dir === 0; });
+    var st = lines.filter(function (l) { return l.stalled; });
+    var share = function (a) { return a.length / lines.length; };
+    var verdict = share(up) >= 0.5 && share(down) <= 0.25 ? { c: "good", t: "Vas mejorando", s: "La mayoría de tus ejercicios subieron respecto de la vez anterior." }
+      : share(down) >= 0.35 ? { c: "bad", t: "Vienes bajando", s: "Varios ejercicios rindieron menos que la vez anterior. Revisa descanso entre series, sueño y si el déficit está siendo muy agresivo." }
+      : share(up) >= share(down) ? { c: "mid", t: "Progreso lento pero firme", s: "Mejoras en algunos y te mantienes en otros. En déficit, sostener la fuerza ya es una buena señal." }
+      : { c: "mid", t: "Más bien estancado", s: "Pocos ejercicios subieron. Prioriza completar las reps antes de subir peso y descansa 2-3 min en los básicos." };
+    p.appendChild(el("div", { class: "sum-head" }, [
+      el("div", null, [el("div", { class: "eyebrow cond", text: "Resumen · última vez vs anterior" }), el("b", { class: "wide sum-t " + verdict.c, text: verdict.t })]),
+      el("span", { class: "sum-n num", text: lines.length + " ejercicios" })
+    ]));
+    p.appendChild(el("p", { class: "hint", text: verdict.s }));
+    var pc = function (a) { return (a.length / lines.length * 100) + "%"; };
+    p.appendChild(el("div", { class: "sum-bar", "aria-hidden": "true" }, [
+      el("span", { class: "u", style: "width:" + pc(up) }), el("span", { class: "f", style: "width:" + pc(flat) }), el("span", { class: "d", style: "width:" + pc(down) })
+    ]));
+    p.appendChild(el("div", { class: "sum-legend num" }, [
+      el("span", { class: "u" }, [el("i"), up.length + " mejorando"]), el("span", { class: "f" }, [el("i"), flat.length + " estables"]), el("span", { class: "d" }, [el("i"), down.length + " bajando"])
+    ]));
+
+    // by muscle
+    var groups = {};
+    lines.forEach(function (l) { var g = groups[l.group] || (groups[l.group] = { up: 0, down: 0, flat: 0, pct: 0, n: 0 }); g.n++; g.pct += l.c.pct; if (l.c.dir > 0) g.up++; else if (l.c.dir < 0) g.down++; else g.flat++; });
+    var gl = el("div", { class: "sum-groups" });
+    Object.keys(groups).sort(function (a, b) { return groups[b].pct / groups[b].n - groups[a].pct / groups[a].n; }).forEach(function (g) {
+      var x = groups[g], avg = Math.round(x.pct / x.n), dir = x.up > x.down ? 1 : x.down > x.up ? -1 : (avg >= 2 ? 1 : avg <= -2 ? -1 : 0);
+      gl.appendChild(el("div", { class: "sg" }, [
+        el("span", { class: "sg-n" }, [el("span", { class: "group-dot", style: "background:" + (GROUP_COLORS[g] || "var(--accent)") }), g]),
+        el("span", { class: "sg-c num", text: x.up + "↑ " + x.flat + "= " + x.down + "↓" }),
+        el("b", { class: "num trend " + (dir > 0 ? "up" : dir < 0 ? "down" : ""), text: (dir > 0 ? "▲" : dir < 0 ? "▼" : "=") + " " + (avg ? (avg > 0 ? "+" : "") + avg + "%" : (dir ? "reps" : "igual")) })
+      ]));
+    });
+    p.appendChild(el("div", { class: "sub-h cond", text: "Por músculo" }));
+    p.appendChild(gl);
+
+    function row(l, extra) {
+      return el("button", { class: "sum-row", type: "button", onclick: function () { progSel = l.k; progDay = l.day || "all"; renderProg(); window.scrollTo(0, 0); } }, [
+        l.day ? el("span", { class: "daychip", style: "--dc:" + dayColor(l.day), text: dayShort(l.day) }) : el("span"),
+        el("span", { class: "sr-t" }, [el("b", { text: l.name }), el("small", { class: "num", text: extra })]),
+        el("b", { class: "num trend " + (l.c.dir > 0 ? "up" : l.c.dir < 0 ? "down" : ""), text: changeText(l.c) })
+      ]);
+    }
+    if (up.length) {
+      p.appendChild(el("div", { class: "sub-h cond", text: "Mejorando" }));
+      up.slice().sort(function (a, b) { return b.c.pct - a.c.pct; }).slice(0, 4).forEach(function (l) { p.appendChild(row(l, setsTxt(l.prev) + "  →  " + setsTxt(l.now))); });
+    }
+    if (down.length) {
+      p.appendChild(el("div", { class: "sub-h cond", text: "Bajando" }));
+      down.slice().sort(function (a, b) { return a.c.pct - b.c.pct; }).forEach(function (l) { p.appendChild(row(l, setsTxt(l.prev) + "  →  " + setsTxt(l.now))); });
+    }
+    if (st.length) {
+      p.appendChild(el("div", { class: "sub-h cond", text: "Estancados (3 sesiones sin superar tu mejor peso)" }));
+      st.forEach(function (l) { p.appendChild(row(l, "Mejor: " + fmt(Math.max.apply(null, state.history[l.k].filter(function (s) { return (dayOfEntry(s) || "") === l.day; }).map(function (s) { return s.kg; }))) + " kg · " + l.n + " sesiones")); });
+    }
+    var fat = fatigueInsights();
+    if (fat.length) {
+      p.appendChild(el("div", { class: "sub-h cond", text: "Cansancio según el día" }));
+      fat.slice(0, 3).forEach(function (f) {
+        p.appendChild(el("button", { class: "sum-row", type: "button", onclick: function () { progSel = f.k; progDay = "all"; renderProg(); window.scrollTo(0, 0); } }, [
+          el("span", { class: "daychip", style: "--dc:" + dayColor(f.weak), text: dayShort(f.weak) }),
+          el("span", { class: "sr-t" }, [el("b", { text: f.name }), el("small", { text: "El " + f.weak.toLowerCase() + " rindes " + f.gap + "% menos que el " + f.strong.toLowerCase() + ". Es cansancio de ese día, no que empeoraste: compara cada día consigo mismo." })]),
+          el("span")
+        ]));
+      });
+    }
+    p.appendChild(el("p", { class: "hint", text: "Compara tu última sesión de cada ejercicio con la anterior del mismo día de rutina, usando la fuerza estimada de tu mejor serie. En las máquinas asistidas, bajar la asistencia cuenta como mejora." }));
+    return p;
+  }
+
+  function prList(h) { if (h.length && isAssisted(h[0].name)) return []; var best = -Infinity, out = []; h.forEach(function (s, i) { if (i > 0 && s.kg > best) out.push(s); if (s.kg > best) best = s.kg; }); return out; }
   function stalled(h) {
     if (h.length < 4) return false;
     var before = Math.max.apply(null, h.slice(0, -3).map(function (x) { return x.kg; }));
     return h.slice(-3).every(function (x) { return x.kg <= before; });
   }
   function suggestion(h) {
+    if (isAssisted(h[h.length - 1].name)) {
+      var la = h[h.length - 1], mr = Math.min.apply(null, la.sets.map(function (x) { return x[1]; })), ea = routineExercise(la.instead ? la.name : la.name);
+      var hiA = ea ? topReps(ea.reps) : 12;
+      if (mr >= (hiA || 12)) return { title: "Baja la asistencia a " + fmt(Math.max(0, Math.round((la.kg - (la.kg > 20 ? 5 : 2.5)) * 10) / 10)) + " kg", text: "Completaste " + (hiA || 12) + " reps en todas las series con " + fmt(la.kg) + " kg de ayuda. Menos ayuda = más fuerza." };
+      return { title: "Mantén " + fmt(la.kg) + " kg de asistencia", text: "Sigue con la misma ayuda hasta hacer " + (hiA || 12) + " reps en todas las series; después bájala." };
+    }
     var last = h[h.length - 1], e = routineExercise(last.instead ? last.name : last.name);
     var tgt = e ? String(e.reps || "") : "";
     var nums = (tgt.match(/\d+/g) || []).map(Number), lo = nums.length ? nums[0] : null, hi = nums.length ? nums[nums.length - 1] : null;
@@ -1506,6 +1757,7 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
     viewEl.innerHTML = "";
     if (progSel && state.history[progSel] && state.history[progSel].length) return renderProgDetail(progSel);
     viewEl.appendChild(el("h1", { class: "view-title wide", text: "Progreso" }));
+    viewEl.appendChild(summaryPanel());
     var entries = allEntries();
     var thisMon = mondayOf(TODAY), lastMon = addDays(thisMon, -7);
 
@@ -1955,7 +2207,7 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
 
   // edit
   var form = document.getElementById("form"), delBtn = document.getElementById("del");
-  var f = { name: document.getElementById("f-name"), group: document.getElementById("f-group"), sets: document.getElementById("f-sets"), reps: document.getElementById("f-reps"), kg: document.getElementById("f-kg"), day: document.getElementById("f-day"), notes: document.getElementById("f-notes"), on: document.getElementById("f-on") };
+  var f = { name: document.getElementById("f-name"), group: document.getElementById("f-group"), sets: document.getElementById("f-sets"), reps: document.getElementById("f-reps"), kg: document.getElementById("f-kg"), day: document.getElementById("f-day"), notes: document.getElementById("f-notes"), on: document.getElementById("f-on"), variants: document.getElementById("f-variants") };
   var editing = null, armedDel = false;
   function disarm() { armedDel = false; delBtn.classList.remove("armed"); delBtn.textContent = "Borrar"; }
   function openEdit(e) {
@@ -1975,6 +2227,7 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
     f.reps.value = e ? (e.reps || "") : "12";
     f.kg.value = e ? fmt(e.kg) : "";
     f.notes.value = e ? (e.notes || "") : "";
+    f.variants.value = e && e.variants ? e.variants.join(", ") : "";
     f.on.checked = !(e && e.off);
     document.getElementById("move").style.display = e ? "" : "none";
     delBtn.style.display = e ? "" : "none";
@@ -1986,10 +2239,15 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
     var name = f.name.value.trim(); if (!name) { f.name.focus(); return; }
     var data = { name: name, group: f.group.value.trim() || "Otros", sets: parseInt(f.sets.value, 10) || 3, reps: f.reps.value.trim(), kg: num(f.kg.value), notes: f.notes.value.trim() };
     if (!f.on.checked) data.off = true;
+    var vs = [];
+    f.variants.value.split(",").forEach(function (v) { v = v.trim(); if (v && vs.map(keyOf).indexOf(keyOf(v)) < 0) vs.push(v); });
+    data.variants = vs;
     var target = parseInt(f.day.value, 10), day = state.days[current], wasNew = !editing;
     if (editing) {
       Object.assign(editing, data);
       if (f.on.checked) delete editing.off;
+      if (!vs.length) { delete editing.variants; delete editing.lastVariant; if (editing.log && editing.log.date === TODAY && !editing.log.sets.some(function (x) { return x.done; })) editing.log.variant = null; }
+      else if (editing.log && editing.log.date === TODAY && !editing.log.sub && vs.indexOf(editing.log.variant) < 0 && !editing.log.sets.some(function (x) { return x.done; })) { editing.log.variant = vs[0]; editing.log.sets = freshSets(editing, nameWithVariant(editing, vs[0]), editing.log.sets.length); }
       if (target !== current) { day.ex.splice(day.ex.indexOf(editing), 1); state.days[target].ex.push(editing); }
     } else {
       var item = Object.assign({ id: uid() }, data), list = state.days[target].ex, at = -1;
@@ -2043,6 +2301,171 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
     log.sets = freshSets(e, performed(e), log.sets.length);
     openState[e.id] = true;
     closeSheet(); persist(); rerenderKeepScroll();
+  });
+
+  // ---------- add an exercise quickly (today only, or to the routine) ----------
+  var adWhere = "today";
+  function knownExercise(name) {
+    var k = keyOf(name), found = null;
+    state.days.forEach(function (d) { d.ex.forEach(function (e) { if (!found && keyOf(e.name) === k) found = { group: e.group, sets: e.sets, reps: e.reps, name: e.name }; }); });
+    if (found) return found;
+    var h = state.history[k];
+    if (h && h.length) { var l = h[h.length - 1]; return { group: l.group || groupOfEntry(l), sets: l.sets.length, reps: String(Math.max.apply(null, l.sets.map(function (x) { return x[1]; }))), name: l.name }; }
+    return null;
+  }
+  function fillDatalist(id) {
+    var dl = document.getElementById(id); dl.innerHTML = "";
+    allExerciseNames().forEach(function (n) { dl.appendChild(el("option", { value: n })); });
+  }
+  function setWhere(w) {
+    adWhere = w;
+    document.querySelectorAll("#ad-where button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.w === w)); });
+    var day = state.days[current];
+    document.getElementById("ad-hint").textContent = w === "today"
+      ? "Aparece hoy para registrar las series y después se quita de la lista. Su progreso queda guardado."
+      : "Queda fijo en tu rutina del " + day.name.toLowerCase() + ", todas las semanas.";
+  }
+  document.querySelectorAll("#ad-where button").forEach(function (b) { b.addEventListener("click", function () { setWhere(b.dataset.w); }); });
+  var adName = document.getElementById("ad-name");
+  adName.addEventListener("input", function () {
+    var k = knownExercise(adName.value.trim()); if (!k) return;
+    document.getElementById("ad-group").value = k.group || "";
+    document.getElementById("ad-sets").value = String(k.sets || 3);
+    document.getElementById("ad-reps").value = String(k.reps || 12);
+  });
+  function openAdd() {
+    var day = state.days[current];
+    fillDatalist("all-ex-add");
+    adName.value = ""; document.getElementById("ad-group").value = ""; document.getElementById("ad-sets").value = "3"; document.getElementById("ad-reps").value = "12";
+    document.getElementById("ad-where-routine").textContent = "A mi rutina del " + day.name.toLowerCase();
+    // quick picks: exercises you've done before that aren't in this day
+    var inDay = {}; day.ex.forEach(function (e) { inDay[keyOf(e.name)] = 1; });
+    var recent = Object.keys(state.history).filter(function (k) { return !inDay[k] && state.history[k].length; })
+      .sort(function (a, b) { var ha = state.history[a], hb = state.history[b]; return ha[ha.length - 1].date < hb[hb.length - 1].date ? 1 : -1; })
+      .slice(0, 8).map(function (k) { var h = state.history[k]; return h[h.length - 1].name; });
+    var q = document.getElementById("ad-quick"); q.innerHTML = "";
+    recent.forEach(function (n) { q.appendChild(el("button", { type: "button", text: n, onclick: function () { adName.value = n; adName.dispatchEvent(new Event("input")); } })); });
+    setWhere(activeOf(day).length ? "today" : "routine");
+    showSheet("sheet-add");
+  }
+  document.getElementById("add-form").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var name = adName.value.trim(); if (!name) { adName.focus(); return; }
+    var k = knownExercise(name);
+    var item = { id: uid(), name: k ? k.name : name, group: document.getElementById("ad-group").value.trim() || (k && k.group) || "Otros",
+      sets: parseInt(document.getElementById("ad-sets").value, 10) || 3, reps: document.getElementById("ad-reps").value.trim() || "12", kg: null, notes: "" };
+    if (adWhere === "today") item.extraDate = TODAY;
+    var list = state.days[current].ex, at = -1;
+    list.forEach(function (x, i) { if (!x.off && x.group === item.group) at = i; });
+    if (at >= 0) list.splice(at + 1, 0, item); else list.push(item);
+    openState = {}; openState[item.id] = true;
+    closeSheet(); persist(); refreshTrain(null);
+    var c = document.getElementById("card-" + item.id);
+    if (c) window.scrollTo({ top: window.scrollY + c.getBoundingClientRect().top - 90, behavior: "smooth" });
+    toast(adWhere === "today" ? "Agregado solo por hoy" : "Agregado a tu rutina");
+  });
+
+  // ---------- variants (same exercise on a different machine, cable, plates…) ----------
+  function changeVariant(id, v) {
+    var e = getEx(id); if (!e) return;
+    var log = logFor(e);
+    if ((log.variant || null) === (v || null)) return;
+    var done = log.sets.map(function (s) { return s.done; });
+    if (done.some(Boolean)) {
+      // move what was already marked today to the new variant's history
+      log.sets.forEach(function (s) { s.done = false; }); recordHistory(e);
+      log.variant = v;
+      log.sets.forEach(function (s, i) { s.done = done[i]; }); recordHistory(e);
+    } else {
+      log.variant = v;
+      log.sets = freshSets(e, performed(e), log.sets.length);
+    }
+    e.lastVariant = v;
+    persist(); refreshTrain(id);
+  }
+
+  // ---------- log a session on a past day (calendar) ----------
+  var pastDate = null, pastExisting = null;
+  var paName = document.getElementById("pa-name"), paSets = document.getElementById("pa-sets"), paDel = document.getElementById("pa-del");
+  function paRow(kg, reps) {
+    var r = el("div", { class: "pa-row" }, [
+      el("span", { class: "n wide num" }),
+      el("input", { inputmode: "decimal", placeholder: "kg", value: fmt(kg), "aria-label": "Kilos" }),
+      el("span", { class: "x", text: "×" }),
+      el("input", { inputmode: "numeric", placeholder: "reps", value: fmt(reps), "aria-label": "Repeticiones" }),
+      el("button", { type: "button", class: "pa-rm", "aria-label": "Quitar serie", text: "✕", onclick: function () { r.remove(); numberRows(); } })
+    ]);
+    paSets.appendChild(r); numberRows();
+  }
+  function numberRows() { Array.prototype.forEach.call(paSets.children, function (r, i) { r.querySelector(".n").textContent = String(i + 1); }); }
+  function loadPastFor(name) {
+    var k = keyOf(name), h = state.history[k] || [];
+    pastExisting = h.filter(function (s) { return s.date === pastDate; })[0] || null;
+    var src = pastExisting;
+    if (!src) { var before = h.filter(function (s) { return s.date < pastDate; }); src = before[before.length - 1] || null; }
+    paSets.innerHTML = "";
+    if (src) src.sets.forEach(function (x) { paRow(x[0], x[1]); });
+    else { var kn = knownExercise(name), n = kn ? (parseInt(kn.sets, 10) || 3) : 3; for (var i = 0; i < n; i++) paRow(null, kn ? topReps(kn.reps) : 12); }
+    if (pastExisting) { document.getElementById("pa-day").value = pastExisting.day || ""; document.getElementById("pa-group").value = pastExisting.group || ""; }
+    else { var kk = knownExercise(name); if (kk) document.getElementById("pa-group").value = kk.group || ""; }
+    paDel.hidden = !pastExisting;
+    document.getElementById("pa-save").textContent = pastExisting ? "Guardar cambios" : "Guardar";
+    document.getElementById("pa-msg").textContent = pastExisting ? "Ya estaba registrado ese día: estás editándolo." : (src ? "Precargado con la vez anterior: cambia lo que haga falta." : "");
+  }
+  paName.addEventListener("change", function () { if (paName.value.trim()) loadPastFor(paName.value.trim()); });
+  document.getElementById("pa-addset").addEventListener("click", function () {
+    var last = paSets.lastElementChild, ins = last ? last.querySelectorAll("input") : null;
+    paRow(ins ? num(ins[0].value) : null, ins ? num(ins[1].value) : null);
+  });
+  function openPast(date, entry) {
+    pastDate = date; pastExisting = null;
+    var p = date.split("-"), dt = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    document.getElementById("past-title").textContent = (entry ? "Editar · " : "Registrar · ") + WD[dt.getDay()] + " " + Number(p[2]) + " " + MONTHS[Number(p[1]) - 1].slice(0, 3).toLowerCase();
+    fillDatalist("all-ex-past");
+    var sel = document.getElementById("pa-day"); sel.innerHTML = "";
+    sel.appendChild(el("option", { value: "", text: "Ninguna" }));
+    state.days.forEach(function (d) { sel.appendChild(el("option", { value: d.name, text: d.name })); });
+    var wd = WD[dt.getDay()], guess = state.days.filter(function (d) { return d.name === wd && activeOf(d).length; })[0];
+    var already = (byDate()[date] || []).map(function (s) { return s.day; }).filter(Boolean)[0];
+    sel.value = already || (guess ? guess.name : "");
+    // quick picks: the routine of that day
+    var q = document.getElementById("pa-quick"); q.innerHTML = "";
+    var rd = state.days.filter(function (d) { return d.name === sel.value; })[0];
+    if (rd) activeOf(rd).forEach(function (e) { q.appendChild(el("button", { type: "button", text: e.name, onclick: function () { paName.value = e.name; loadPastFor(e.name); } })); });
+    document.getElementById("pa-group").value = "";
+    paName.value = entry ? entry.name : "";
+    paSets.innerHTML = "";
+    if (entry) loadPastFor(entry.name); else { for (var i = 0; i < 3; i++) paRow(null, null); paDel.hidden = true; document.getElementById("pa-save").textContent = "Guardar"; document.getElementById("pa-msg").textContent = ""; }
+    showSheet("sheet-past");
+  }
+  document.getElementById("past-form").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var name = paName.value.trim(); if (!name) { paName.focus(); return; }
+    var sets = [];
+    Array.prototype.forEach.call(paSets.children, function (r) {
+      var ins = r.querySelectorAll("input"), kg = num(ins[0].value), reps = num(ins[1].value);
+      if (kg !== null && reps) sets.push([kg, reps]);
+    });
+    if (!sets.length) { document.getElementById("pa-msg").textContent = "Completa al menos una serie con kilos y reps."; return; }
+    var kn = knownExercise(name), k = keyOf(name);
+    var entry = { date: pastDate, name: kn ? kn.name : name, kg: Math.max.apply(null, sets.map(function (x) { return x[0]; })), sets: sets,
+      day: document.getElementById("pa-day").value, group: document.getElementById("pa-group").value.trim() || (kn && kn.group) || "Otros" };
+    if (pastExisting && pastExisting.instead) entry.instead = pastExisting.instead;
+    if (pastExisting && pastExisting.of) entry.of = pastExisting.of;
+    var h = state.history[k] || (state.history[k] = []);
+    var i = h.findIndex(function (s) { return s.date === pastDate; });
+    if (i >= 0) h[i] = entry; else { h.push(entry); h.sort(function (a, b) { return a.date < b.date ? -1 : 1; }); }
+    markMonth(pastDate);
+    closeSheet(); persist(); rerenderKeepScroll(); toast(i >= 0 ? "Cambios guardados" : "Registrado");
+  });
+  var paArmed = false;
+  paDel.addEventListener("click", function () {
+    if (!pastExisting) return;
+    if (!paArmed) { paArmed = true; paDel.classList.add("armed"); paDel.textContent = "Toca otra vez"; setTimeout(function () { paArmed = false; paDel.classList.remove("armed"); paDel.textContent = "Borrar"; }, 3000); return; }
+    var k = keyOf(pastExisting.name), h = state.history[k] || [];
+    h.splice(h.indexOf(pastExisting), 1); if (!h.length) delete state.history[k];
+    markMonth(pastDate); paArmed = false;
+    closeSheet(); persist(); rerenderKeepScroll(); toast("Borrado");
   });
 
   // ---------- rest timer & alarm ----------
