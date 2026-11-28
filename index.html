@@ -271,6 +271,18 @@ main { max-width: 640px; margin: 0 auto; padding: 4px 16px calc(env(safe-area-in
 
 /* Rest timer fits narrow phones */
 @media (max-width: 440px) { .rest-lbl { display: none; } .rest-top { gap: 8px; } .rest-time { flex: 1; font-size: 2.3rem; } .rest-btn { padding: 8px 10px; } }
+/* Calendar day detail */
+.day-ex { display: grid; gap: 10px; }
+.dex { border: 0; background: var(--surface-2); border-radius: 16px; padding: 12px; display: grid; gap: 8px; text-align: left; width: 100%; transition: transform .08s ease; }
+.dex:active { transform: scale(.98); }
+.dex-h { display: flex; align-items: center; gap: 8px; }
+.dex-n { font-weight: 800; font-size: 1rem; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.dex-go { color: var(--muted); display: grid; transform: rotate(-90deg); }
+.dex-go svg { width: 18px; height: 18px; }
+.dex-m { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .76rem; color: var(--muted); font-weight: 600; }
+.dex .schip { background: var(--surface); }
+.dex .schip.up { background: var(--good-soft); }
+.dex .schip.down { background: color-mix(in srgb, var(--danger) 12%, var(--surface)); }
 /* Native feel: no double-tap zoom, no text selection or callouts on taps, no bounce */
 html { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body { overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
@@ -1325,15 +1337,50 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
       ]);
       if (!list) dp.appendChild(el("p", { class: "lede", text: calSel === TODAY ? "Hoy todavía no marcaste series." : "No hay series registradas este día." }));
       else {
-        var ul = el("ul", { class: "log" });
+        // day summary
+        var totSets = 0, totVol = 0, totReps = 0;
+        list.forEach(function (s) { totSets += s.sets.length; s.sets.forEach(function (x) { totVol += x[0] * x[1]; totReps += x[1]; }); });
+        dp.appendChild(el("div", { class: "stats3" }, [
+          el("div", { class: "stat" }, [el("span", { text: "Ejercicios" }), el("b", { class: "wide num", text: String(list.length) })]),
+          el("div", { class: "stat" }, [el("span", { text: "Series" }), el("b", { class: "wide num", text: String(totSets) }), el("small", { class: "dl num", text: totReps + " reps" })]),
+          el("div", { class: "stat" }, [el("span", { text: "Volumen" }), el("b", { class: "wide num", text: totVol >= 10000 ? fmt(Math.round(totVol / 100) / 10) + "t" : thousands(totVol) }), el("small", { class: "dl", text: "kg × reps" })])
+        ]));
+        // in the order of the routine
+        function orderOf(s) {
+          var k = keyOf(s.instead || s.name), best = 999;
+          state.days.forEach(function (d) { if (d.name !== s.day) return; d.ex.forEach(function (e, i) { if (keyOf(e.name) === k && i < best) best = i; }); });
+          return best;
+        }
+        list = list.slice().sort(function (a, b) { return orderOf(a) - orderOf(b); });
+        var ul = el("div", { class: "day-ex" });
         list.forEach(function (s) {
-          ul.appendChild(el("li", null, [
-            el("b", { text: s.name }),
-            s.instead ? el("small", { text: "En vez de " + s.instead }) : null,
-            el("span", { class: "num", text: s.sets.map(function (x) { return fmt(x[0]) + " kg × " + x[1]; }).join("   ·   ") }),
-            el("button", { class: "link", type: "button", text: "Ver progreso", onclick: function () { progSel = keyOf(s.name); setView("prog"); } })
+          var h = hist(s.name), d = dayOfEntry(s);
+          var prevs = h.filter(function (x) { return x.date < s.date && (!d || dayOfEntry(x) === d); });
+          var prev = prevs[prevs.length - 1] || null;
+          var trend = null;
+          if (prev) {
+            var vN = sessionVol(s), vP = sessionVol(prev), pct = vP ? Math.round((vN - vP) / vP * 100) : 0;
+            trend = pct > 0 ? { c: "up", t: "▲ " + pct + "%" } : pct < 0 ? { c: "down", t: "▼ " + Math.abs(pct) + "%" } : { c: "", t: "= igual" };
+          }
+          var g = s.group || groupOfEntry(s);
+          ul.appendChild(el("button", { class: "dex", type: "button", "aria-label": s.name + ", ver progreso", onclick: function () { progSel = keyOf(s.name); progDay = d || "all"; setView("prog"); } }, [
+            el("div", { class: "dex-h" }, [
+              el("span", { class: "group-dot", style: "background:" + (GROUP_COLORS[g] || "var(--accent)") }),
+              el("b", { class: "dex-n", text: s.name }),
+              trend ? el("span", { class: "trend " + trend.c, text: trend.t }) : null,
+              el("span", { class: "dex-go", html: ICON.chev })
+            ]),
+            el("div", { class: "dex-m" }, [
+              el("span", { text: g }),
+              el("span", { class: "num", text: s.sets.length + (s.sets.length === 1 ? " serie" : " series") }),
+              el("span", { class: "num", text: "máx " + fmt(s.kg) + " kg" }),
+              s.instead ? el("span", { text: "en vez de " + s.instead }) : null
+            ]),
+            setChips(s.sets, prev ? prev.sets : null)
           ]));
         });
+        if (list.some(function (s) { return hist(s.name).some(function (x) { return x.date < s.date && (!dayOfEntry(s) || dayOfEntry(x) === dayOfEntry(s)); }); }))
+          dp.appendChild(el("p", { class: "hint" }, [el("span", { class: "key kup" }), " mejor  ", el("span", { class: "key kdown" }), " peor que la vez anterior del mismo día · % = cambio de trabajo total"]));
         dp.appendChild(ul);
       }
       viewEl.appendChild(dp);
