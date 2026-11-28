@@ -23,6 +23,36 @@ function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 }
 
+// deno-lint-ignore no-explicit-any
+function partsText(d: any): string {
+  const parts = d?.candidates?.[0]?.content?.parts || [];
+  return parts.filter((p: { thought?: boolean }) => !p.thought).map((p: { text?: string }) => p.text || "").join("");
+}
+/** Gemini server-sent events → plain text chunks (only the answer, no "thoughts"). */
+function sseToText(src: ReadableStream<Uint8Array>, model: string, t0: number): ReadableStream<Uint8Array> {
+  const dec = new TextDecoder(), enc = new TextEncoder();
+  let buf = "", first = true;
+  return src.pipeThrough(new TransformStream<Uint8Array, Uint8Array>({
+    transform(chunk, out) {
+      buf += dec.decode(chunk, { stream: true });
+      let i;
+      while ((i = buf.indexOf("\n")) >= 0) {
+        const line = buf.slice(0, i).trim();
+        buf = buf.slice(i + 1);
+        if (!line.startsWith("data:")) continue;
+        try {
+          const text = partsText(JSON.parse(line.slice(5)));
+          if (text) {
+            if (first) { console.log("coach", model, "first text after", Date.now() - t0, "ms"); first = false; }
+            out.enqueue(enc.encode(text));
+          }
+        } catch { /* partial or keep-alive line */ }
+      }
+    },
+    flush() { console.log("coach", model, "done in", Date.now() - t0, "ms"); },
+  }));
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json({ error: "Método no permitido" }, 405);
@@ -37,7 +67,7 @@ Deno.serve(async (req) => {
   const key = Deno.env.get("GEMINI_API_KEY") || Deno.env.get("AppSalud");
   if (!key) return json({ error: "Falta configurar la clave de Gemini en el servidor." }, 500);
 
-  let body: { messages?: { r: string; t: string }[]; context?: string };
+  let body: { messages?: { r: string; t: string }[]; context?: string; stream?: boolean };
   try { body = await req.json(); } catch { return json({ error: "Pedido inválido" }, 400); }
   const context = String(body.context || "").slice(0, 120000);
   let msgs = (Array.isArray(body.messages) ? body.messages : []).slice(-20)
@@ -49,10 +79,12 @@ Deno.serve(async (req) => {
   const payload = (thinking: boolean) => ({
     systemInstruction: { parts: [{ text: SYSTEM + "\n\n=== DATOS DEL USUARIO ===\n" + context }] },
     contents: msgs,
-    generationConfig: { maxOutputTokens: 4096, ...(thinking ? { thinkingConfig: { thinkingLevel: "low" } } : {}) },
+    generationConfig: { maxOutputTokens: 4096, ...(thinking ? { thinkingConfig: { thinkingLevel: "minimal" } } : {}) },
   });
-  // Each attempt has a time limit (the platform stops the function at ~150 s); on timeout or overload
-  // try the lighter model. "low" thinking keeps answers fast; if a model rejects it, retry without it.
+  const stream = body.stream === true;
+  // Each attempt must start answering within a time limit (the platform stops the function at ~150 s);
+  // on timeout, overload or quota try the lighter model. Minimal thinking = fast answers; if a model
+  // rejects that setting, retry without it.
   let last = "";
   const started = Date.now();
   for (const model of MODELS) {
@@ -60,28 +92,27 @@ Deno.serve(async (req) => {
       const left = 140000 - (Date.now() - started);
       if (left < 5000) break;
       const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), Math.min(55000, left));
+      const timer = setTimeout(() => ctrl.abort(), Math.min(45000, left));
       const t0 = Date.now();
+      const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/" + model + (stream ? ":streamGenerateContent?alt=sse" : ":generateContent");
       let r: Response;
       try {
-        r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-          body: JSON.stringify(payload(thinking)),
-          signal: ctrl.signal,
-        });
+        r = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body: JSON.stringify(payload(thinking)), signal: ctrl.signal });
       } catch (e) {
         clearTimeout(timer);
         console.log("coach", model, "thinking:" + thinking, "error after", Date.now() - t0, "ms", String(e));
         last = "La IA tardó demasiado en responder. Prueba de nuevo.";
         break; // next model
       }
+      console.log("coach", model, "thinking:" + thinking, "stream:" + stream, "status", r.status, "in", Date.now() - t0, "ms");
+      if (r.ok && stream && r.body) {
+        clearTimeout(timer);
+        return new Response(sseToText(r.body, model, t0), { headers: { ...CORS, "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-cache", "X-Model": model } });
+      }
       clearTimeout(timer);
-      console.log("coach", model, "thinking:" + thinking, "status", r.status, "in", Date.now() - t0, "ms");
       if (r.ok) {
         const d = await r.json();
-        const parts = d?.candidates?.[0]?.content?.parts || [];
-        const text = parts.filter((p: { thought?: boolean }) => !p.thought).map((p: { text?: string }) => p.text || "").join("").trim();
+        const text = partsText(d);
         if (text) return json({ text, model });
         console.log("coach empty answer", JSON.stringify(d).slice(0, 500));
         last = "La IA no devolvió respuesta. Prueba reformular la pregunta.";
@@ -89,7 +120,7 @@ Deno.serve(async (req) => {
       }
       const errText = (await r.text()).slice(0, 500);
       console.log("coach error body", errText);
-      if (r.status === 400 && thinking) continue; // maybe thinkingConfig not supported: retry without it
+      if (r.status === 400 && thinking) continue; // maybe the thinking setting is not supported: retry without it
       last = r.status === 429 ? "Se alcanzó el límite gratuito de la IA por ahora. Prueba en un rato."
         : r.status === 400 || r.status === 403 ? "La clave de la IA no es válida o no tiene acceso (" + r.status + ")."
         : "La IA no está disponible ahora (" + r.status + ").";

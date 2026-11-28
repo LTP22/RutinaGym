@@ -11,7 +11,8 @@ import { coachContext } from "../domain/context";
 
 const IDEAS = ["¿Cómo voy en general?", "¿Qué ejercicios debería subir de peso?", "¿Qué hago con los ejercicios estancados?", "Revisa mi rutina: ¿le falta o le sobra algo?", "¿Cómo voy de volumen por músculo esta semana?"];
 
-const useChat = create<{ chat: ChatMessage[]; busy: boolean; draft: string }>(() => ({ chat: loadChat(), busy: false, draft: "" }));
+/** `partial` = the answer being written right now (streamed). */
+const useChat = create<{ chat: ChatMessage[]; busy: boolean; draft: string; partial: string }>(() => ({ chat: loadChat(), busy: false, draft: "", partial: "" }));
 
 async function send(q: string) {
   const { busy, chat } = useChat.getState();
@@ -20,16 +21,21 @@ async function send(q: string) {
   useChat.setState({ chat: next, busy: true, draft: "" });
   (document.activeElement as HTMLElement | null)?.blur?.();
   requestAnimationFrame(() => window.scrollTo(0, document.documentElement.scrollHeight));
-  const answer = await askCoach(next, coachContext(getData(), useTrainUi.getState().current));
-  useChat.setState((s) => ({ chat: saveChat([...s.chat, answer]), busy: false }));
-  requestAnimationFrame(() => {
-    const last = document.querySelector("#chat .msg:last-child");
-    if (last) window.scrollTo({ top: window.scrollY + last.getBoundingClientRect().top - 90, behavior: "smooth" });
+  let scrolled = false;
+  const answer = await askCoach(next, coachContext(getData(), useTrainUi.getState().current), (soFar) => {
+    useChat.setState({ partial: soFar });
+    if (!scrolled) { scrolled = true; requestAnimationFrame(scrollToAnswer); } // show the start of the answer once
   });
+  useChat.setState((s) => ({ chat: saveChat([...s.chat, answer]), busy: false, partial: "" }));
+  if (!scrolled) requestAnimationFrame(scrollToAnswer);
+}
+function scrollToAnswer() {
+  const last = document.querySelector("#chat .msg:last-child");
+  if (last) window.scrollTo({ top: window.scrollY + last.getBoundingClientRect().top - 90, behavior: "smooth" });
 }
 
 export function CoachView() {
-  const { chat, busy, draft } = useChat();
+  const { chat, busy, draft, partial } = useChat();
   const session = useSession((s) => s.session);
   const [aboutOpen, setAboutOpen] = useState(false);
   const ta = useRef<HTMLTextAreaElement>(null);
@@ -65,7 +71,7 @@ export function CoachView() {
         {chat.map((m, i) =>
           m.r === "model" ? <div key={i} className="msg ai" dangerouslySetInnerHTML={{ __html: mdLite(m.t) }} /> : <div key={i} className={"msg " + (m.r === "err" ? "err" : "me")}>{m.t}</div>,
         )}
-        {busy && <div className="msg ai typing" aria-label="Pensando"><i /><i /><i /></div>}
+        {busy && (partial ? <div className="msg ai" aria-live="polite" dangerouslySetInnerHTML={{ __html: mdLite(partial) }} /> : <div className="msg ai typing" aria-label="Pensando"><i /><i /><i /></div>)}
       </div>
       <div className="coach-bar">
         <textarea ref={ta} className="coach-in" rows={1} placeholder="Escribe tu pregunta…" aria-label="Pregunta para el coach" value={draft} onChange={(e) => useChat.setState({ draft: e.target.value })} />
