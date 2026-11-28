@@ -451,9 +451,9 @@ input[type="range"] { width: 100%; accent-color: var(--accent); height: 30px; }
 .tabbar button[aria-current="page"] { color: var(--accent); }
 
 /* Sheets */
-.scrim { position: fixed; inset: 0; background: rgba(5,6,8,.5); z-index: 10; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.scrim { touch-action: none; position: fixed; inset: 0; background: rgba(5,6,8,.5); z-index: 10; opacity: 0; pointer-events: none; transition: opacity .2s; }
 .scrim.open { opacity: 1; pointer-events: auto; }
-.sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 11; background: var(--surface); border-radius: 24px 24px 0 0; padding: 10px 18px calc(env(safe-area-inset-bottom) + 18px); max-height: 90%; overflow-y: auto; transform: translateY(105%); transition: transform .26s cubic-bezier(.2,.8,.2,1); max-width: 640px; margin: 0 auto; }
+.sheet { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; position: fixed; left: 0; right: 0; bottom: 0; z-index: 11; background: var(--surface); border-radius: 24px 24px 0 0; padding: 10px 18px calc(env(safe-area-inset-bottom) + 18px); max-height: 90%; overflow-y: auto; transform: translateY(105%); transition: transform .26s cubic-bezier(.2,.8,.2,1); max-width: 640px; margin: 0 auto; }
 .sheet.open { transform: none; }
 .grip { width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto 12px; }
 .sheet h2 { margin: 0 0 14px; font-size: 1.35rem; text-wrap: balance; }
@@ -2187,8 +2187,62 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
 
   // ---------- sheets ----------
   var scrim = document.getElementById("scrim"), openSheetEl = null;
-  function showSheet(id) { if (openSheetEl) openSheetEl.classList.remove("open"); openSheetEl = document.getElementById(id); openSheetEl.classList.add("open"); scrim.classList.add("open"); }
-  function closeSheet() { if (openSheetEl) openSheetEl.classList.remove("open"); scrim.classList.remove("open"); openSheetEl = null; editing = null; disarm(); }
+  // while a panel is open the page behind it is frozen in place, so only the panel moves
+  var lockY = null;
+  function lockPage() {
+    if (lockY !== null) return;
+    lockY = window.scrollY;
+    document.body.style.position = "fixed"; document.body.style.top = -lockY + "px"; document.body.style.left = "0"; document.body.style.right = "0";
+  }
+  function unlockPage() {
+    if (lockY === null) return;
+    var y = lockY; lockY = null;
+    document.body.style.position = ""; document.body.style.top = ""; document.body.style.left = ""; document.body.style.right = "";
+    window.scrollTo(0, y);
+  }
+  function showSheet(id) {
+    if (openSheetEl) { openSheetEl.classList.remove("open"); openSheetEl.style.transform = ""; }
+    lockPage();
+    openSheetEl = document.getElementById(id); openSheetEl.scrollTop = 0; openSheetEl.style.transform = ""; openSheetEl.classList.add("open");
+    scrim.style.opacity = ""; scrim.classList.add("open");
+  }
+  function closeSheet() {
+    var a = document.activeElement; if (a && a.blur && openSheetEl && openSheetEl.contains(a)) a.blur();
+    if (openSheetEl) { openSheetEl.classList.remove("open"); openSheetEl.style.transform = ""; }
+    scrim.classList.remove("open"); scrim.style.opacity = "";
+    openSheetEl = null; editing = null; disarm();
+    unlockPage();
+  }
+  // swipe a panel down to close it (from its top edge, or anywhere once its content is scrolled to the top)
+  (function () {
+    var sy = 0, dy = 0, t0 = 0, active = false, sheet = null;
+    document.addEventListener("touchstart", function (ev) {
+      sheet = ev.target.closest && ev.target.closest(".sheet.open");
+      if (!sheet) return;
+      sy = ev.touches[0].clientY; dy = 0; t0 = Date.now();
+      active = sheet.scrollTop <= 0 || !!ev.target.closest(".grip, h2");
+    }, { passive: true });
+    document.addEventListener("touchmove", function (ev) {
+      if (!sheet || !active) return;
+      dy = ev.touches[0].clientY - sy;
+      if (dy <= 0) { if (sheet.style.transform) { sheet.style.transform = ""; scrim.style.opacity = ""; } if (sheet.scrollTop > 0) active = false; return; }
+      if (sheet.scrollTop > 0) { active = false; return; }
+      ev.preventDefault();
+      sheet.style.transition = "none";
+      sheet.style.transform = "translateY(" + dy + "px)";
+      scrim.style.opacity = String(Math.max(0, 1 - dy / 400));
+    }, { passive: false });
+    document.addEventListener("touchend", function () {
+      if (!sheet) return;
+      var s2 = sheet; sheet = null;
+      s2.style.transition = "";
+      if (!active) return;
+      var fast = dy > 40 && dy / Math.max(1, Date.now() - t0) > 0.5;
+      if (dy > 110 || fast) { s2.style.transform = "translateY(110%)"; scrim.style.opacity = "0"; setTimeout(function () { if (openSheetEl === s2) closeSheet(); }, 230); }
+      else { s2.style.transform = ""; scrim.style.opacity = ""; }
+      active = false;
+    }, { passive: true });
+  })();
   scrim.addEventListener("click", closeSheet);
   document.querySelectorAll("[data-close]").forEach(function (b) { b.addEventListener("click", closeSheet); });
   document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && openSheetEl) closeSheet(); });
