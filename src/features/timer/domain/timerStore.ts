@@ -2,6 +2,7 @@
 import { create } from "zustand";
 import { getData } from "@/data/store";
 import { alertDone, playTone } from "./audio";
+import { keepScreenOn } from "./wakeLock";
 
 interface TimerState { endAt: number; startedFor: number; finished: boolean; warned: boolean }
 export const useTimer = create<TimerState>(() => ({ endAt: 0, startedFor: 0, finished: false, warned: false }));
@@ -14,6 +15,7 @@ export function startRest(sec: number) {
   useTimer.setState({ endAt: Date.now() + sec * 1000, startedFor: sec, finished: false, warned: sec <= 10 });
   if (tick) clearInterval(tick);
   tick = setInterval(update, 250);
+  if (getData().alert.keepAwake) keepScreenOn(true);
 }
 export function adjustRest(deltaSec: number) {
   useTimer.setState((s) => ({ endAt: s.endAt + deltaSec * 1000, startedFor: Math.max(1, s.startedFor + deltaSec) }));
@@ -22,6 +24,7 @@ export function stopRest(done: boolean) {
   if (tick) clearInterval(tick);
   tick = null;
   useTimer.setState({ endAt: 0 });
+  keepScreenOn(false);
   if (done) {
     useTimer.setState({ finished: true });
     alertDone(getData().alert);

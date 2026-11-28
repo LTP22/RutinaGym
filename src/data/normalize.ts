@@ -30,6 +30,7 @@ export function normalize(input: any): AppData {
     tone: a.tone || DEFAULT_ALERT.tone,
     warn10: !!a.warn10,
     vibrate: a.vibrate !== false,
+    keepAwake: a.keepAwake !== false,
   };
   const today = clock.today();
   for (const d of s.days) {

@@ -10,6 +10,7 @@ import { commit, replaceData, useData } from "@/data/store";
 import { showAuth, signOut, useSession } from "@/features/account";
 import { goTo } from "@/app/navigation";
 import { playTone, unlockAudio, alertDone } from "@/features/timer";
+import { wakeLockSupported } from "@/features/timer/domain/wakeLock";
 import type { Tone } from "@/features/timer";
 import { countNot12, setAll12Reps } from "@/features/workout/domain/commands";
 
@@ -99,8 +100,9 @@ function AlarmPanel() {
       </div>
       {sw("a-warn", "Aviso a los 10 segundos", "Un pitido corto antes de que termine", a.warn10, (v) => commit((d) => { d.alert.warn10 = v; }))}
       {sw("a-vib", "Vibrar al terminar", "vibrate" in navigator ? null : "Este celular no permite vibrar desde la página (pasa en iPhone).", a.vibrate, (v) => commit((d) => { d.alert.vibrate = v; }))}
+      {sw("a-awake", "Pantalla encendida durante el descanso", wakeLockSupported() ? "Si el celular se bloquea, la app se congela y la alarma no suena. Con esto la pantalla no se apaga sola mientras corre el descanso." : "Este navegador no permite mantener la pantalla encendida: deja la app abierta durante el descanso.", a.keepAwake, (v) => commit((d) => { d.alert.keepAwake = v; }))}
       <button className="btn" type="button" onClick={() => { unlockAudio(); alertDone({ ...a, sound: true }); }}>Probar sonido</button>
-      <p className="hint">El volumen también depende del volumen del celular. En iPhone, con el modo silencio activado, no suena.</p>
+      <p className="hint">El volumen también depende del volumen del celular. En iPhone, con el modo silencio activado, no suena. Si bloqueas el celular con el botón, la alarma no puede sonar.</p>
     </Panel>
   );
 }
