@@ -322,6 +322,10 @@ main { max-width: 640px; margin: 0 auto; padding: 4px 16px calc(env(safe-area-in
 .sr-t b { display: block; font-weight: 800; font-size: .9rem; }
 .sr-t small { color: var(--muted); font-size: .74rem; line-height: 1.35; display: block; }
 .sum-row .trend { font-size: .85rem; white-space: nowrap; }
+.sum-more { border: 0; background: var(--surface-2); color: var(--text); border-radius: 14px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: .92rem; width: 100%; }
+.sum-more .chev { font-size: 1.3rem; line-height: 1; color: var(--muted); }
+.sum-more:active { transform: scale(.98); }
+.sg { grid-template-columns: 1fr auto 64px; }
 /* Native feel: no double-tap zoom, no text selection or callouts on taps, no bounce */
 html { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body { overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
@@ -333,8 +337,10 @@ svg, img { -webkit-user-drag: none; }
 
 /* Card header with drag handle */
 .card { transition: border-color .2s, transform .18s ease; }
-.card-top { display: grid; grid-template-columns: 1fr auto; align-items: center; }
-.card-top .card-head { padding-right: 4px; }
+.card-top { display: grid; grid-template-columns: 1fr; align-items: center; }
+.card.pressing { transform: scale(.98); transition: transform .45s ease .1s; }
+.card-top .card-head { -webkit-touch-callout: none; }
+.card-top .card-head { padding-right: 14px; }
 .dgrip { width: 44px; height: 56px; display: grid; place-items: center; color: var(--muted); touch-action: none; cursor: grab; opacity: .7; }
 .dgrip svg { width: 20px; height: 20px; }
 .card.dragging { position: relative; z-index: 6; transition: none; box-shadow: 0 18px 40px rgba(0,0,0,.35); border-color: var(--accent); cursor: grabbing; }
@@ -941,11 +947,11 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
   var justSet = null;
 
   function setView(v) {
-    view = v;
+    view = v; progSummary = false;
     document.querySelectorAll("#tabbar button").forEach(function (b) { if (b.dataset.view === v) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
     renderView(); window.scrollTo(0, 0);
   }
-  document.querySelectorAll("#tabbar button").forEach(function (b) { b.addEventListener("click", function () { setView(b.dataset.view); }); });
+  document.querySelectorAll("#tabbar button").forEach(function (b) { b.addEventListener("click", function () { if (b.dataset.view === "prog") { progSel = null; progQuery = ""; } setView(b.dataset.view); }); });
   function renderView() {
     if (view === "train") renderTrain();
     else if (view === "cal") renderCal();
@@ -1177,7 +1183,7 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
            : (last ? el("span", { class: "num", text: "Última: " + fmt(last.kg) + " kg" }) : null)
     ]);
     var prToday = log.sets.some(function (s) { return s.done && best !== null && num(s.kg) > best; });
-    var head = el("button", { class: "card-head", type: "button", "aria-expanded": String(open), onclick: function () { openState[id] = !open; refreshTrain(id); } }, [
+    var head = el("button", { class: "card-head", type: "button", "aria-expanded": String(open), onclick: function () { if (Date.now() < suppressClickUntil) return; openState[id] = !open; refreshTrain(id); } }, [
       mini,
       el("div", { class: "head-txt" }, [
         el("span", { class: "ex-name" }, [name, " ", log.sub ? el("span", { class: "tag swap", text: "Cambio" }) : null, e.extraDate ? el("span", { class: "tag extra", text: "Solo hoy" }) : null, prToday ? el("span", { class: "tag", text: "Récord" }) : null]),
@@ -1185,9 +1191,8 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
       ]),
       el("span", { html: ICON.chev })
     ]);
-    var grip = el("span", { class: "dgrip", role: "button", tabindex: "-1", "aria-label": "Mantén y arrastra para cambiar el orden", html: ICON.grip });
-    grip.addEventListener("pointerdown", function (ev) { startDrag(ev, id, c); });
-    c.appendChild(el("div", { class: "card-top" }, [head, grip]));
+    attachLongPress(head, id, c);
+    c.appendChild(el("div", { class: "card-top" }, [head]));
     if (!open) return c;
 
     var body = el("div", { class: "card-body" });
@@ -1338,23 +1343,49 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
     else window.scrollTo(0, y);
   }
 
-  // ---------- drag to reorder ----------
-  var dragging = false;
-  function startDrag(ev, id, cardEl) {
-    if (ev.button !== undefined && ev.button !== 0) return;
-    ev.preventDefault();
+  // ---------- drag to reorder: press and hold an exercise, then move it ----------
+  // A quick swipe scrolls the page as usual; only a still press of half a second picks the card up.
+  var dragging = false, suppressClickUntil = 0, HOLD_MS = 500, MOVE_TOL = 10;
+  function attachLongPress(handle, id, cardEl) {
+    var timer = null, sx = 0, sy = 0, ctrl = null;
+    function clear() { clearTimeout(timer); timer = null; cardEl.classList.remove("pressing"); }
+    function finish() { clear(); if (ctrl) { ctrl.end(); ctrl = null; suppressClickUntil = Date.now() + 350; } }
+    handle.addEventListener("touchstart", function (ev) {
+      if (ev.touches.length > 1 || dragging) return;
+      sx = ev.touches[0].clientX; sy = ev.touches[0].clientY;
+      cardEl.classList.add("pressing");
+      timer = setTimeout(function () { timer = null; cardEl.classList.remove("pressing"); ctrl = beginDrag(sy, id, cardEl); }, HOLD_MS);
+    }, { passive: true });
+    handle.addEventListener("touchmove", function (ev) {
+      var t = ev.touches[0];
+      if (ctrl) { ev.preventDefault(); ctrl.move(t.clientY); return; }
+      if (timer && (Math.abs(t.clientX - sx) > MOVE_TOL || Math.abs(t.clientY - sy) > MOVE_TOL)) clear(); // it's a scroll
+    }, { passive: false });
+    handle.addEventListener("touchend", finish);
+    handle.addEventListener("touchcancel", finish);
+    // computer mouse: same idea, hold then move
+    handle.addEventListener("pointerdown", function (ev) {
+      if (ev.pointerType !== "mouse" || ev.button !== 0) return;
+      sx = ev.clientX; sy = ev.clientY;
+      timer = setTimeout(function () { timer = null; ctrl = beginDrag(sy, id, cardEl); }, HOLD_MS);
+      function mm(e2) { if (ctrl) ctrl.move(e2.clientY); else if (timer && (Math.abs(e2.clientX - sx) > MOVE_TOL || Math.abs(e2.clientY - sy) > MOVE_TOL)) clear(); }
+      function mu() { window.removeEventListener("pointermove", mm); window.removeEventListener("pointerup", mu); finish(); }
+      window.addEventListener("pointermove", mm); window.addEventListener("pointerup", mu);
+    });
+    handle.addEventListener("contextmenu", function (ev) { ev.preventDefault(); });
+  }
+  function beginDrag(startY, id, cardEl) {
     var list = cardEl.parentNode, cards = Array.prototype.slice.call(list.children);
-    var idx = cards.indexOf(cardEl); if (idx < 0) return;
+    var idx = cards.indexOf(cardEl); if (idx < 0) return null;
     var rects = cards.map(function (x) { return x.getBoundingClientRect(); });
-    var startY = ev.clientY, lastY = startY, startScroll = window.scrollY, target = idx, raf = null;
+    var lastY = startY, startScroll = window.scrollY, target = idx, raf = null;
     var shiftH = rects[idx].height + 10;
     dragging = true;
-    try { ev.target.setPointerCapture(ev.pointerId); } catch (x) {}
     cardEl.classList.add("dragging"); document.body.classList.add("drag-active");
-    try { if (navigator.vibrate) navigator.vibrate(12); } catch (x) {}
+    try { if (navigator.vibrate) navigator.vibrate(15); } catch (x) {}
     function layout() {
       var dy = lastY - startY + (window.scrollY - startScroll);
-      cardEl.style.transform = "translateY(" + dy + "px)";
+      cardEl.style.transform = "translateY(" + dy + "px) scale(1.02)";
       var center = rects[idx].top + rects[idx].height / 2 + dy;
       target = idx;
       for (var j = 0; j < cards.length; j++) {
@@ -1378,27 +1409,26 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
       if (edge) { window.scrollBy(0, edge); layout(); }
       raf = requestAnimationFrame(tick);
     }
-    function move(e2) { lastY = e2.clientY; layout(); }
-    function end() {
-      window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", end); window.removeEventListener("pointercancel", end);
-      cancelAnimationFrame(raf);
-      cards.forEach(function (x) { x.style.transform = ""; });
-      cardEl.classList.remove("dragging"); document.body.classList.remove("drag-active");
-      dragging = false;
-      if (target !== idx) {
-        var day = state.days[current], act = activeOf(day), moved = act.splice(idx, 1)[0];
-        act.splice(target, 0, moved);
-        day.ex = act.concat(day.ex.filter(function (x) { return x.off; }));
-        persist();
-        try { if (navigator.vibrate) navigator.vibrate(8); } catch (x) {}
-      }
-      refreshTrain(id);
-      if (pendingRender) { pendingRender = false; safeRender(); }
-    }
-    window.addEventListener("pointermove", move, { passive: true });
-    window.addEventListener("pointerup", end);
-    window.addEventListener("pointercancel", end);
+    layout();
     raf = requestAnimationFrame(tick);
+    return {
+      move: function (y) { lastY = y; layout(); },
+      end: function () {
+        cancelAnimationFrame(raf);
+        cards.forEach(function (x) { x.style.transform = ""; });
+        cardEl.classList.remove("dragging"); document.body.classList.remove("drag-active");
+        dragging = false;
+        if (target !== idx) {
+          var day = state.days[current], act = activeOf(day), moved = act.splice(idx, 1)[0];
+          act.splice(target, 0, moved);
+          day.ex = act.concat(day.ex.filter(function (x) { return act.indexOf(x) < 0; })); // hidden ones keep going after
+          persist();
+          try { if (navigator.vibrate) navigator.vibrate(8); } catch (x) {}
+        }
+        refreshTrain(id);
+        if (pendingRender) { pendingRender = false; safeRender(); }
+      }
+    };
   }
 
   // ----- Calendario -----
@@ -1552,9 +1582,9 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
     var r = compareRaw(prev, now, assisted, rP, rN); r.reps = rN - rP; return r;
   }
   function changeText(c) {
-    if (c.pct) return (c.dir > 0 ? "▲ " : c.dir < 0 ? "▼ " : "= ") + (c.pct > 0 ? "+" : "") + c.pct + "%";
-    if (c.dir && c.reps) return (c.dir > 0 ? "▲ +" : "▼ ") + c.reps + " reps";
-    return "= igual";
+    if (c.dir > 0) return c.pct ? "Mejoró " + Math.abs(c.pct) + "%" : "Mejoró +" + Math.abs(c.reps || 0) + " reps";
+    if (c.dir < 0) return c.pct ? "Bajó " + Math.abs(c.pct) + "%" : "Bajó " + Math.abs(c.reps || 0) + " reps";
+    return "Igual";
   }
   function compareRaw(prev, now, assisted, rP, rN) {
     if (assisted) {
@@ -1597,9 +1627,10 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
     });
     return out.sort(function (a, b) { return b.gap - a.gap; });
   }
-  function summaryPanel() {
+  var progSummary = false;
+  function summaryPanel(full) {
     var lines = summaryLines();
-    var p = el("section", { class: "panel sum" });
+    var p = el("section", { class: "panel sum" + (full ? "" : " sum-mini") });
     if (lines.length < 3) {
       p.appendChild(el("div", { class: "eyebrow cond", text: "Resumen" }));
       p.appendChild(el("p", { class: "lede", text: "Cuando repitas cada ejercicio al menos dos veces el mismo día de rutina, acá vas a ver si estás mejorando, estable o bajando." }));
@@ -1613,17 +1644,23 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
       : share(up) >= share(down) ? { c: "mid", t: "Progreso lento pero firme", s: "Mejoras en algunos y te mantienes en otros. En déficit, sostener la fuerza ya es una buena señal." }
       : { c: "mid", t: "Más bien estancado", s: "Pocos ejercicios subieron. Prioriza completar las reps antes de subir peso y descansa 2-3 min en los básicos." };
     p.appendChild(el("div", { class: "sum-head" }, [
-      el("div", null, [el("div", { class: "eyebrow cond", text: "Resumen · última vez vs anterior" }), el("b", { class: "wide sum-t " + verdict.c, text: verdict.t })]),
+      el("div", null, [el("div", { class: "eyebrow cond", text: "Resumen" }), el("b", { class: "wide sum-t " + verdict.c, text: verdict.t })]),
       el("span", { class: "sum-n num", text: lines.length + " ejercicios" })
     ]));
-    p.appendChild(el("p", { class: "hint", text: verdict.s }));
+    p.appendChild(el("p", { class: "hint", text: full ? verdict.s + " Se compara la última vez de cada ejercicio con la vez anterior del mismo día de rutina." : verdict.s }));
     var pc = function (a) { return (a.length / lines.length * 100) + "%"; };
     p.appendChild(el("div", { class: "sum-bar", "aria-hidden": "true" }, [
       el("span", { class: "u", style: "width:" + pc(up) }), el("span", { class: "f", style: "width:" + pc(flat) }), el("span", { class: "d", style: "width:" + pc(down) })
     ]));
     p.appendChild(el("div", { class: "sum-legend num" }, [
-      el("span", { class: "u" }, [el("i"), up.length + " mejorando"]), el("span", { class: "f" }, [el("i"), flat.length + " estables"]), el("span", { class: "d" }, [el("i"), down.length + " bajando"])
+      el("span", { class: "u" }, [el("i"), up.length + " mejoraron"]), el("span", { class: "f" }, [el("i"), flat.length + " iguales"]), el("span", { class: "d" }, [el("i"), down.length + " bajaron"])
     ]));
+    if (!full) {
+      p.appendChild(el("button", { class: "sum-more", type: "button", onclick: function () { progSummary = true; renderProg(); window.scrollTo(0, 0); } }, [
+        el("span", { text: "Ver resumen completo" }), el("span", { class: "chev", text: "›" })
+      ]));
+      return p;
+    }
 
     // by muscle
     var groups = {};
@@ -1633,15 +1670,15 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
       var x = groups[g], avg = Math.round(x.pct / x.n), dir = x.up > x.down ? 1 : x.down > x.up ? -1 : (avg >= 2 ? 1 : avg <= -2 ? -1 : 0);
       gl.appendChild(el("div", { class: "sg" }, [
         el("span", { class: "sg-n" }, [el("span", { class: "group-dot", style: "background:" + (GROUP_COLORS[g] || "var(--accent)") }), g]),
-        el("span", { class: "sg-c num", text: x.up + "↑ " + x.flat + "= " + x.down + "↓" }),
-        el("b", { class: "num trend " + (dir > 0 ? "up" : dir < 0 ? "down" : ""), text: (dir > 0 ? "▲" : dir < 0 ? "▼" : "=") + " " + (avg ? (avg > 0 ? "+" : "") + avg + "%" : (dir ? "reps" : "igual")) })
+        el("span", { class: "sg-c num", text: [x.up ? x.up + " mejor" : "", x.flat ? x.flat + " igual" : "", x.down ? x.down + " peor" : ""].filter(Boolean).join(" · ") }),
+        el("b", { class: "num trend " + (dir > 0 ? "up" : dir < 0 ? "down" : ""), text: dir > 0 ? "Mejora" : dir < 0 ? "Baja" : "Igual" })
       ]));
     });
     p.appendChild(el("div", { class: "sub-h cond", text: "Por músculo" }));
     p.appendChild(gl);
 
     function row(l, extra) {
-      return el("button", { class: "sum-row", type: "button", onclick: function () { progSel = l.k; progDay = l.day || "all"; renderProg(); window.scrollTo(0, 0); } }, [
+      return el("button", { class: "sum-row", type: "button", onclick: function () { progSel = l.k; progDay = l.day || "all"; progSummary = false; renderProg(); window.scrollTo(0, 0); } }, [
         l.day ? el("span", { class: "daychip", style: "--dc:" + dayColor(l.day), text: dayShort(l.day) }) : el("span"),
         el("span", { class: "sr-t" }, [el("b", { text: l.name }), el("small", { class: "num", text: extra })]),
         el("b", { class: "num trend " + (l.c.dir > 0 ? "up" : l.c.dir < 0 ? "down" : ""), text: changeText(l.c) })
@@ -1649,11 +1686,11 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
     }
     if (up.length) {
       p.appendChild(el("div", { class: "sub-h cond", text: "Mejorando" }));
-      up.slice().sort(function (a, b) { return b.c.pct - a.c.pct; }).slice(0, 4).forEach(function (l) { p.appendChild(row(l, setsTxt(l.prev) + "  →  " + setsTxt(l.now))); });
+      up.slice().sort(function (a, b) { return b.c.pct - a.c.pct; }).slice(0, 4).forEach(function (l) { p.appendChild(row(l, "Antes " + setsTxt(l.prev) + " · ahora " + setsTxt(l.now))); });
     }
     if (down.length) {
       p.appendChild(el("div", { class: "sub-h cond", text: "Bajando" }));
-      down.slice().sort(function (a, b) { return a.c.pct - b.c.pct; }).forEach(function (l) { p.appendChild(row(l, setsTxt(l.prev) + "  →  " + setsTxt(l.now))); });
+      down.slice().sort(function (a, b) { return a.c.pct - b.c.pct; }).forEach(function (l) { p.appendChild(row(l, "Antes " + setsTxt(l.prev) + " · ahora " + setsTxt(l.now))); });
     }
     if (st.length) {
       p.appendChild(el("div", { class: "sub-h cond", text: "Estancados (3 sesiones sin superar tu mejor peso)" }));
@@ -1663,14 +1700,14 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
     if (fat.length) {
       p.appendChild(el("div", { class: "sub-h cond", text: "Cansancio según el día" }));
       fat.slice(0, 3).forEach(function (f) {
-        p.appendChild(el("button", { class: "sum-row", type: "button", onclick: function () { progSel = f.k; progDay = "all"; renderProg(); window.scrollTo(0, 0); } }, [
+        p.appendChild(el("button", { class: "sum-row", type: "button", onclick: function () { progSel = f.k; progDay = "all"; progSummary = false; renderProg(); window.scrollTo(0, 0); } }, [
           el("span", { class: "daychip", style: "--dc:" + dayColor(f.weak), text: dayShort(f.weak) }),
           el("span", { class: "sr-t" }, [el("b", { text: f.name }), el("small", { text: "El " + f.weak.toLowerCase() + " rindes " + f.gap + "% menos que el " + f.strong.toLowerCase() + ". Es cansancio de ese día, no que empeoraste: compara cada día consigo mismo." })]),
           el("span")
         ]));
       });
     }
-    p.appendChild(el("p", { class: "hint", text: "Compara tu última sesión de cada ejercicio con la anterior del mismo día de rutina, usando la fuerza estimada de tu mejor serie. En las máquinas asistidas, bajar la asistencia cuenta como mejora." }));
+    p.appendChild(el("p", { class: "hint", text: "El % es cuánto cambió la fuerza de tu mejor serie (peso y reps juntos). Toca un ejercicio para ver su progreso. En las máquinas asistidas, usar menos ayuda cuenta como mejora." }));
     return p;
   }
 
@@ -1758,8 +1795,14 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
   function renderProg() {
     viewEl.innerHTML = "";
     if (progSel && state.history[progSel] && state.history[progSel].length) return renderProgDetail(progSel);
+    if (progSummary) {
+      viewEl.appendChild(el("button", { class: "link", type: "button", text: "‹ Progreso", onclick: function () { progSummary = false; renderProg(); window.scrollTo(0, 0); } }));
+      viewEl.appendChild(el("h1", { class: "view-title wide", text: "Resumen" }));
+      viewEl.appendChild(summaryPanel(true));
+      return;
+    }
     viewEl.appendChild(el("h1", { class: "view-title wide", text: "Progreso" }));
-    viewEl.appendChild(summaryPanel());
+    viewEl.appendChild(summaryPanel(false));
     var entries = allEntries();
     var thisMon = mondayOf(TODAY), lastMon = addDays(thisMon, -7);
 
