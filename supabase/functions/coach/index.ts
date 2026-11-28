@@ -1,0 +1,73 @@
+// Coach IA: recibe la conversación y un resumen de los datos del usuario, y responde usando Gemini (capa gratuita).
+// La clave de Gemini vive solo como secreto del servidor (GEMINI_API_KEY); nunca llega al teléfono.
+const CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+const MODELS = ["gemini-flash-latest", "gemini-flash-lite-latest"];
+const PUBLISHABLE = "sb_publishable_19DDwzqhihUWXoCFg_YgvQ_XiidJfFH";
+
+const SYSTEM = `Eres el coach de gimnasio integrado en la app "Mi Rutina". Hablas en español, en el mismo tono y voseo/tuteo que use el usuario, de forma cercana, directa y breve (como un buen entrenador por chat).
+Tienes debajo TODOS sus datos reales: rutina por día, historial de cada ejercicio (peso × reps por serie y fecha), peso corporal, series por músculo de la semana y un resumen automático de progreso.
+Reglas:
+- Basa cada respuesta en sus datos concretos: cita ejercicios, pesos, reps y fechas reales. No inventes datos que no estén.
+- Compara cada ejercicio con sesiones del MISMO día de rutina: el mismo ejercicio rinde distinto según el día por el cansancio acumulado.
+- En máquinas "asistidas", menos peso = más fuerza.
+- La rutina la decide el usuario. No cambies sus series/reps por tu cuenta: si algo convendría cambiarlo, propónlo como sugerencia y explica por qué en una línea.
+- Puedes dar sugerencias de progresión (subir/mantener/bajar peso), volumen por músculo, orden de ejercicios, descanso, técnica, recuperación y nutrición general. Ante dolor o lesión, recomienda consultar a un profesional.
+- No puedes modificar la app: si te piden cambiar algo, explica cómo hacerlo en la app (Editar ejercicio, Hice otro, etc.).
+- Formato: respuestas cortas, listas con "- " cuando ayuden, **negrita** solo para lo clave. Sin tablas.`;
+
+function json(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  if (req.method !== "POST") return json({ error: "Método no permitido" }, 405);
+
+  // solo usuarios con cuenta en la app
+  const auth = req.headers.get("Authorization") || "";
+  const url = Deno.env.get("SUPABASE_URL")!;
+  const anon = Deno.env.get("SUPABASE_ANON_KEY") || PUBLISHABLE;
+  const who = await fetch(url + "/auth/v1/user", { headers: { Authorization: auth, apikey: anon } });
+  if (!who.ok) return json({ error: "Inicia sesión para usar el coach." }, 401);
+
+  const key = Deno.env.get("GEMINI_API_KEY");
+  if (!key) return json({ error: "Falta configurar la clave de Gemini en el servidor." }, 500);
+
+  let body: { messages?: { r: string; t: string }[]; context?: string };
+  try { body = await req.json(); } catch { return json({ error: "Pedido inválido" }, 400); }
+  const context = String(body.context || "").slice(0, 120000);
+  let msgs = (Array.isArray(body.messages) ? body.messages : []).slice(-20)
+    .map((m) => ({ role: m.r === "model" ? "model" : "user", parts: [{ text: String(m.t || "").slice(0, 4000) }] }))
+    .filter((m) => m.parts[0].text.trim());
+  while (msgs.length && msgs[0].role !== "user") msgs.shift();
+  if (!msgs.length || msgs[msgs.length - 1].role !== "user") return json({ error: "Escribe una pregunta." }, 400);
+
+  const payload = {
+    systemInstruction: { parts: [{ text: SYSTEM + "\n\n=== DATOS DEL USUARIO ===\n" + context }] },
+    contents: msgs,
+    generationConfig: { maxOutputTokens: 8192 },
+  };
+  let last = "";
+  for (const model of MODELS) {
+    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+      body: JSON.stringify(payload),
+    });
+    if (r.ok) {
+      const d = await r.json();
+      const parts = d?.candidates?.[0]?.content?.parts || [];
+      const text = parts.filter((p: { thought?: boolean }) => !p.thought).map((p: { text?: string }) => p.text || "").join("").trim();
+      if (text) return json({ text, model });
+      last = "La IA no devolvió respuesta. Prueba reformular la pregunta.";
+      continue;
+    }
+    last = r.status === 429 ? "Se alcanzó el límite gratuito de la IA por ahora. Prueba en un rato." : "La IA no está disponible ahora (" + r.status + ").";
+    if (![429, 404, 500, 503].includes(r.status)) break;
+  }
+  return json({ error: last }, 502);
+});

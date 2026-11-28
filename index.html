@@ -449,7 +449,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); height: 30px; }
 
 /* Tab bar */
 .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 8; background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
-.tabbar-in { max-width: 640px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); height: var(--nav-h); }
+.tabbar-in { max-width: 640px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); height: var(--nav-h); }
 .tabbar button { border: 0; background: none; display: grid; justify-items: center; align-content: center; gap: 4px; color: var(--muted); font-size: .7rem; font-weight: 700; }
 .tabbar svg { width: 23px; height: 23px; }
 .tabbar button[aria-current="page"] { color: var(--accent); }
@@ -482,6 +482,39 @@ input[type="range"] { width: 100%; accent-color: var(--accent); height: 30px; }
 @media (max-width: 440px) { .rest-lbl { display: none; } .rest-top { gap: 8px; } .rest-time { flex: 1; font-size: 2.3rem; } .rest-btn { padding: 8px 10px; } }
 .rest-top { min-width: 0; } .rest-time { min-width: 0; } .rest-btn { flex: none; white-space: nowrap; }
 @media (max-width: 370px) { .rest-run { padding: 10px 10px; } .rest-top { gap: 6px; } .rest-time { font-size: 1.85rem; } .rest-btn { padding: 7px 8px; font-size: .8rem; } }
+
+/* Coach IA */
+.coach-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.coach-acts { display: flex; gap: 8px; padding-bottom: 6px; }
+.coach-acts .ghost { padding: 8px 12px; font-size: .82rem; white-space: nowrap; }
+body.coach-view .rest:not(:has(.rest-run)) { display: none; }
+.about { gap: 10px; }
+.about-ta, .coach-in { width: 100%; border-radius: 14px; border: 1.5px solid var(--line); background: var(--surface-2); color: var(--text); font: inherit; font-size: 1rem; padding: 10px 12px; resize: none; }
+.chat { display: grid; gap: 10px; align-content: start; }
+.chat-empty p { color: var(--muted); font-size: .95rem; line-height: 1.45; margin: 0; }
+.ideas { display: grid; gap: 8px; }
+.idea { border: 1.5px solid var(--line); background: var(--surface); color: var(--text); border-radius: 14px; padding: 12px 14px; text-align: left; font-weight: 700; font-size: .9rem; }
+.idea:active { transform: scale(.98); }
+.msg { max-width: 88%; padding: 10px 14px; border-radius: 18px; font-size: .95rem; line-height: 1.45; overflow-wrap: anywhere; -webkit-user-select: text; user-select: text; }
+.msg.me { justify-self: end; background: var(--accent); color: #fff; border-bottom-right-radius: 6px; white-space: pre-wrap; }
+.msg.ai { justify-self: start; background: var(--surface); border: 1px solid var(--line); border-bottom-left-radius: 6px; max-width: 94%; }
+.msg.err { justify-self: start; background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); font-weight: 600; font-size: .88rem; }
+.msg p { margin: 0 0 8px; } .msg p:last-child { margin-bottom: 0; }
+.msg .ch { font-weight: 800; margin-top: 4px; }
+.msg ul { margin: 0 0 8px; padding-left: 18px; } .msg li { margin: 3px 0; }
+.msg.typing { display: flex; gap: 5px; padding: 14px 16px; }
+.msg.typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: blink 1.2s infinite; }
+.msg.typing i:nth-child(2) { animation-delay: .2s; } .msg.typing i:nth-child(3) { animation-delay: .4s; }
+@keyframes blink { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+.coach-bar { position: fixed; z-index: 7; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + var(--nav-h) + 8px); width: min(608px, calc(100% - 24px)); display: flex; gap: 8px; align-items: flex-end; padding: 6px; border-radius: 22px; background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid var(--line); }
+.coach-in { border: 0; background: transparent; max-height: 120px; padding: 9px 10px; }
+.coach-in:focus { outline: none; }
+.coach-send { flex: none; width: 42px; height: 42px; border-radius: 50%; border: 0; background: var(--accent); color: #fff; display: grid; place-items: center; }
+.coach-send svg { width: 20px; height: 20px; }
+.coach-send:disabled { opacity: .4; }
+body.coach-view main { padding-bottom: calc(env(safe-area-inset-bottom) + var(--nav-h) + 90px); }
+body.coach-view .rest { bottom: calc(env(safe-area-inset-bottom) + var(--nav-h) + 72px); }
+.tabbar button { font-size: .66rem; }
 </style>
 </head>
 <body>
@@ -501,6 +534,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); height: 30px; }
     <button type="button" data-view="train"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 7v10M18 7v10M3 9.5v5M21 9.5v5M6 12h12"/></svg>Entrenar</button>
     <button type="button" data-view="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Calendario</button>
     <button type="button" data-view="prog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16M5 15l4.5-4.5 3.5 3 6-6.5"/><path d="M15 7h4v4"/></svg>Progreso</button>
+    <button type="button" data-view="coach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l1.9 4.6 4.6 1.9-4.6 1.9L12 16.5l-1.9-4.6L5.5 10l4.6-1.9z"/><path d="M18.5 15.5l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z"/></svg>Coach</button>
     <button type="button" data-view="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Ajustes</button>
   </div>
 </nav>
@@ -764,7 +798,7 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
     Object.keys(state.history).forEach(function (k) { state.history[k].forEach(function (s) { markMonth(s.date); }); });
     Object.keys(knownMonths).forEach(function (m) { dirtyMonths[m] = 1; });
   }
-  function mainBody() { return JSON.parse(JSON.stringify({ version: 3, rest: state.rest, alert: state.alert, todayPick: state.todayPick || null, skipped: state.skipped || {}, body: state.body || [], started: state.started, days: state.days })); }
+  function mainBody() { return JSON.parse(JSON.stringify({ version: 3, rest: state.rest, alert: state.alert, todayPick: state.todayPick || null, skipped: state.skipped || {}, body: state.body || [], aiAbout: state.aiAbout || "", started: state.started, days: state.days })); }
   function monthBody(m) {
     var exs = {}, n = 0;
     Object.keys(state.history).forEach(function (k) {
@@ -956,7 +990,9 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
     if (view === "train") renderTrain();
     else if (view === "cal") renderCal();
     else if (view === "prog") renderProg();
+    else if (view === "coach") renderCoach();
     else renderSettings();
+    document.body.classList.toggle("coach-view", view === "coach");
   }
   function rerenderKeepScroll() { var y = window.scrollY; renderView(); window.scrollTo(0, y); }
 
@@ -1429,6 +1465,145 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
         if (pendingRender) { pendingRender = false; safeRender(); }
       }
     };
+  }
+
+  // ----- Coach IA -----
+  var CHAT_KEY = "rutina-chat", chat = [], coachBusy = false, coachDraft = "", aboutOpen = false;
+  try { chat = JSON.parse(localStorage.getItem(CHAT_KEY) || "[]"); if (!Array.isArray(chat)) chat = []; } catch (x) { chat = []; }
+  function saveChat() { chat = chat.slice(-60); try { localStorage.setItem(CHAT_KEY, JSON.stringify(chat)); } catch (x) {} }
+  function coachContext() {
+    var L = [], wd = WEEK[TODAY_IDX];
+    L.push("Hoy: " + TODAY + " (" + wd + "). Día de rutina que tiene abierto: " + (state.days[current] ? state.days[current].name : "-") + ".");
+    if (state.started) L.push("Empezó a usar la app: " + state.started + ".");
+    L.push("Sobre el usuario: " + (state.aiAbout && state.aiAbout.trim() ? state.aiAbout.trim() : "(no lo completó)"));
+    var body = state.body || [];
+    if (body.length) L.push("Peso corporal (fecha kg): " + body.slice(-20).map(function (b) { return b.d + " " + b.kg; }).join(", "));
+    L.push("", "== RUTINA (series × reps, peso de trabajo actual) ==");
+    state.days.forEach(function (d) {
+      var ex = d.ex.filter(function (e) { return !e.extraDate; });
+      L.push(d.name + (ex.length ? ":" : ": descanso"));
+      ex.forEach(function (e, i) {
+        L.push("  " + (i + 1) + ". " + e.name + " [" + (e.group || "Otros") + "] " + e.sets + "×" + e.reps + (e.kg !== null && e.kg !== undefined && e.kg !== "" ? " @ " + e.kg + " kg" : "") +
+          (e.variants && e.variants.length ? " · variantes: " + e.variants.join(", ") : "") + (e.notes ? " · nota: " + e.notes : "") + (e.off ? " · (DESACTIVADO)" : ""));
+      });
+    });
+    var skipped = Object.keys(state.skipped || {}).filter(function (k) { return k >= addDays(TODAY, -30); });
+    if (skipped.length) L.push("Días salteados recientes: " + skipped.join(", "));
+    L.push("", "== HISTORIAL por ejercicio (fecha díaRutina: kg×reps por serie) ==");
+    Object.keys(state.history).forEach(function (k) {
+      var h = state.history[k]; if (!h.length) return;
+      var last = h[h.length - 1];
+      L.push(last.name + " [" + groupOfEntry(last) + "]" + (isAssisted(last.name) ? " (asistida: menos kg = mejor)" : ""));
+      h.slice(-15).forEach(function (x) {
+        L.push("  " + x.date + " " + (x.day || "?") + ": " + x.sets.map(function (st) { return st[0] + "×" + st[1]; }).join(", ") + (x.instead ? " (en lugar de " + x.instead + ")" : "") + (x.of ? " (variante de " + x.of + ")" : ""));
+      });
+    });
+    // sets per muscle this week
+    var mon = mondayOf(TODAY), per = {};
+    allEntries().forEach(function (x) { if (x.date >= mon && x.date <= TODAY) { var g = groupOfEntry(x); per[g] = (per[g] || 0) + x.sets.length; } });
+    L.push("", "== SERIES POR MÚSCULO esta semana (desde el lunes " + mon + ") ==", Object.keys(per).map(function (g) { return g + ": " + per[g]; }).join(", ") || "ninguna todavía");
+    var lines = summaryLines();
+    if (lines.length) {
+      L.push("", "== RESUMEN AUTOMÁTICO (última sesión vs la anterior del mismo día) ==");
+      lines.forEach(function (l) { L.push("  " + l.name + " (" + (l.day || "?") + "): " + changeText(l.c) + (l.stalled ? " · estancado 3 sesiones" : "")); });
+    }
+    fatigueInsights().slice(0, 5).forEach(function (f) { L.push("  Cansancio: " + f.name + " rinde " + f.gap + "% menos el " + f.weak + " que el " + f.strong + "."); });
+    return L.join("\n");
+  }
+  function mdLite(t) {
+    var h = String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    h = h.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<i>$2</i>");
+    var out = [], inList = false;
+    h.split("\n").forEach(function (ln) {
+      var m = ln.match(/^\s*[-*•]\s+(.*)$/);
+      if (m) { if (!inList) { out.push("<ul>"); inList = true; } out.push("<li>" + m[1] + "</li>"); return; }
+      if (inList) { out.push("</ul>"); inList = false; }
+      var hd = ln.match(/^\s*#{1,4}\s+(.*)$/);
+      if (hd) out.push("<p class=\"ch\">" + hd[1] + "</p>"); else if (ln.trim()) out.push("<p>" + ln + "</p>");
+    });
+    if (inList) out.push("</ul>");
+    return out.join("");
+  }
+  var COACH_IDEAS = ["¿Cómo voy en general?", "¿Qué ejercicios debería subir de peso?", "¿Qué hago con los ejercicios estancados?", "Revisa mi rutina: ¿le falta o le sobra algo?", "¿Cómo voy de volumen por músculo esta semana?"];
+  function renderCoach() {
+    viewEl.innerHTML = "";
+    var top = el("div", { class: "coach-top" }, [
+      el("h1", { class: "view-title wide", text: "Coach" }),
+      el("div", { class: "coach-acts" }, [
+        el("button", { class: "ghost", type: "button", text: "Sobre mí", onclick: function () { aboutOpen = !aboutOpen; renderCoach(); } }),
+        chat.length ? el("button", { class: "ghost", type: "button", text: "Nueva charla", onclick: function () { chat = []; saveChat(); renderCoach(); } }) : null
+      ].filter(Boolean))
+    ]);
+    viewEl.appendChild(top);
+    if (aboutOpen) {
+      var ta = el("textarea", { class: "about-ta", rows: "4", placeholder: "Ej: 21 años, 1,88 m, en déficit para marcar abdomen. Juego pádel 2 veces por semana. Me molesta el hombro derecho en press militar." });
+      ta.value = state.aiAbout || "";
+      viewEl.appendChild(el("section", { class: "panel about" }, [
+        el("b", { text: "Lo que el coach sabe de ti" }),
+        el("p", { class: "hint", text: "Edad, altura, objetivo, deportes, molestias… Se guarda en tu cuenta y la IA lo tiene en cuenta en cada respuesta." }),
+        ta,
+        el("button", { class: "btn", type: "button", text: "Guardar", onclick: function () { state.aiAbout = ta.value.trim(); persist(); aboutOpen = false; toast("Guardado"); renderCoach(); } })
+      ]));
+    }
+    if (!session) {
+      viewEl.appendChild(el("section", { class: "panel" }, [
+        el("b", { text: "Entra a tu cuenta para usar el coach" }),
+        el("p", { class: "hint", text: "El coach usa la IA desde el servidor de la app, así que necesita que tengas la sesión iniciada." }),
+        supa ? el("button", { class: "btn", type: "button", text: "Iniciar sesión", onclick: function () { showAuth(true); } }) : null
+      ].filter(Boolean)));
+    }
+    var list = el("div", { class: "chat", id: "chat" });
+    if (!chat.length) {
+      list.appendChild(el("div", { class: "chat-empty" }, [
+        el("p", { text: "Pregúntame lo que quieras sobre tu entrenamiento. Ya tengo tu rutina, todo tu historial y tu progreso." })
+      ]));
+      var ideas = el("div", { class: "ideas" });
+      COACH_IDEAS.forEach(function (q) { ideas.appendChild(el("button", { class: "idea", type: "button", text: q, onclick: function () { sendCoach(q); } })); });
+      list.appendChild(ideas);
+    }
+    chat.forEach(function (m) {
+      var b = el("div", { class: "msg " + (m.r === "model" ? "ai" : m.r === "err" ? "err" : "me") });
+      if (m.r === "model") b.innerHTML = mdLite(m.t); else b.textContent = m.t;
+      list.appendChild(b);
+    });
+    if (coachBusy) list.appendChild(el("div", { class: "msg ai typing", "aria-label": "Pensando" }, [el("i"), el("i"), el("i")]));
+    viewEl.appendChild(list);
+    var inp = el("textarea", { class: "coach-in", rows: "1", placeholder: "Escribe tu pregunta…", "aria-label": "Pregunta para el coach" });
+    inp.value = coachDraft;
+    function fit() { inp.style.height = "auto"; inp.style.height = Math.min(inp.scrollHeight, 120) + "px"; }
+    inp.addEventListener("input", function () { coachDraft = inp.value; fit(); });
+    var send = el("button", { class: "coach-send", type: "button", "aria-label": "Enviar", html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>' });
+    send.addEventListener("pointerdown", function (ev) { ev.preventDefault(); });
+    send.addEventListener("click", function () { var q = inp.value.trim(); if (q) { coachDraft = ""; sendCoach(q); } });
+    if (coachBusy || !session) send.disabled = true;
+    viewEl.appendChild(el("div", { class: "coach-bar" }, [inp, send]));
+    setTimeout(fit, 0);
+  }
+  function coachScrollEnd() { window.scrollTo(0, document.documentElement.scrollHeight); }
+  function sendCoach(q) {
+    if (coachBusy) return;
+    if (!supa || !session) { toast("Inicia sesión para usar el coach"); return; }
+    chat.push({ r: "me", t: q }); saveChat();
+    coachBusy = true;
+    var a = document.activeElement; if (a && a.blur) a.blur();
+    if (view === "coach") { renderCoach(); coachScrollEnd(); }
+    var msgs = chat.filter(function (m) { return m.r === "me" || m.r === "model"; }).map(function (m) { return { r: m.r === "me" ? "user" : "model", t: m.t }; });
+    supa.functions.invoke("coach", { body: { messages: msgs, context: coachContext() } }).then(function (res) {
+      if (res.error || !res.data || !res.data.text) {
+        var msg = (res.data && res.data.error) || "";
+        var ctx = res.error && res.error.context;
+        if (!msg && ctx && ctx.json) return ctx.json().then(function (j) { return { r: "err", t: (j && j.error) || "No pude responder ahora. Prueba de nuevo." }; }, function () { return { r: "err", t: "No pude responder ahora. Prueba de nuevo." }; });
+        return { r: "err", t: msg || "No pude responder ahora. Revisa tu conexión y prueba de nuevo." };
+      }
+      return { r: "model", t: res.data.text };
+    }, function () { return { r: "err", t: "Sin conexión. Prueba de nuevo cuando tengas internet." }; }).then(function (m) {
+      chat.push(m); saveChat(); coachBusy = false;
+      if (view === "coach") {
+        var y = window.scrollY; renderCoach(); window.scrollTo(0, y);
+        var last = document.querySelector("#chat .msg:last-child");
+        if (last) window.scrollTo({ top: window.scrollY + last.getBoundingClientRect().top - 90, behavior: "smooth" });
+      }
+    });
   }
 
   // ----- Calendario -----
@@ -2689,6 +2864,7 @@ if ("serviceWorker" in navigator) window.addEventListener("load", function () { 
     var copy = JSON.parse(JSON.stringify(main));
     state.days = copy.days; state.rest = copy.rest || 90; if (copy.alert) state.alert = copy.alert;
     state.skipped = copy.skipped || {}; if (copy.started && (!state.started || copy.started < state.started)) state.started = copy.started; state.body = Array.isArray(copy.body) ? copy.body : (state.body || []);
+    if (typeof copy.aiAbout === "string") state.aiAbout = copy.aiAbout;
     if (copy.todayPick && copy.todayPick.date === TODAY) { state.todayPick = copy.todayPick; if (copy.days[copy.todayPick.idx]) current = copy.todayPick.idx; }
     Object.keys(h).forEach(function (k) { h[k].sort(function (a, b) { return a.date < b.date ? -1 : 1; }); });
     state.history = h;
