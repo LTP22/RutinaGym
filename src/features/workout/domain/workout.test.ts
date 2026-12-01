@@ -110,3 +110,12 @@ describe("repair", () => {
     expect(d.history["dominadas en maquina asistida"][0].day).toBe("Martes");
   });
 });
+
+describe("starter routine for new accounts", () => {
+  it("is 3 × 12 everywhere with no notes", async () => {
+    const { starterRoutine } = await import("./template");
+    const all = starterRoutine().flatMap((d) => d.ex);
+    expect(all.length).toBeGreaterThan(20);
+    expect(all.every((e) => e.sets === 3 && e.reps === "12" && e.notes === "")).toBe(true);
+  });
+});
